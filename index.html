@@ -35,21 +35,27 @@ h1 {
   margin-bottom: 32px;
 }
 .list { display: flex; flex-direction: column; gap: 16px; }
-a.item {
-  display: flex; align-items: center; justify-content: space-between; gap: 16px;
-  text-decoration: none; color: var(--text);
+.item-card {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
   background: var(--panel); border: 1px solid rgba(255,255,255,.08);
   border-radius: 16px; padding: 22px 24px;
   transition: transform .15s, border-color .15s;
 }
-a.item:hover { transform: translateY(-2px); border-color: rgba(90,209,255,.5); }
+.item-card:hover { transform: translateY(-2px); border-color: rgba(90,209,255,.5); }
+.item-main { text-decoration: none; color: var(--text); flex: 1; min-width: 240px; }
+.actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .date { font-size: 13px; font-weight: 700; color: var(--accent); margin-bottom: 6px; }
 .title { font-size: 20px; font-weight: 800; }
 .sub { font-size: 14px; color: var(--muted); margin-top: 4px; }
 .badge {
-  flex-shrink: 0; padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 700;
+  display: inline-block; text-decoration: none; flex-shrink: 0;
+  padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 700;
   background: rgba(61,220,151,.14); color: var(--good);
 }
+.badge.dl {
+  background: rgba(90,209,255,.14); color: var(--accent); border: 1px solid rgba(90,209,255,.35);
+}
+.badge:hover { filter: brightness(1.15); }
 </style>
 </head>
 <body>
@@ -57,14 +63,17 @@ a.item:hover { transform: translateY(-2px); border-color: rgba(90,209,255,.5); }
   <div class="kicker">PhD Progress Archive</div>
   <h1>Weekly Meetings</h1>
   <div class="list">
-    <a class="item" href="./2026-12-10/">
-      <div>
+    <div class="item-card">
+      <a class="item-main" href="./2026-12-10/">
         <div class="date">2026-12-10</div>
         <div class="title">Cross-Sensor Tactile AI</div>
         <div class="sub">Flat (20×20) → Hemisphere (10×10) · Unitree G1 Touch Demo</div>
+      </a>
+      <div class="actions">
+        <a class="badge" href="./2026-12-10/">98.6% (218/221) · Slides →</a>
+        <a class="badge dl" href="./2026-12-10/Cross_Sensor_Tactile_AI_2026-12-10.pptx" download>Download PPTX</a>
       </div>
-      <span class="badge">98.6% (218/221) →</span>
-    </a>
+    </div>
   </div>
 </div>
 </body>
