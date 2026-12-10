@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cross-Sensor Tactile AI — Progress Update</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #0b1020;
+  --panel: #131a2e;
+  --panel-2: #1a2340;
+  --text: #e8ecf7;
+  --muted: #9aa5c4;
+  --accent: #5ad1ff;
+  --accent-2: #8b7bff;
+  --good: #3ddc97;
+  --warn: #ffb547;
+  --bad: #ff6b81;
+  --grad: linear-gradient(135deg, #5ad1ff 0%, #8b7bff 100%);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: #05080f;
+  color: var(--text);
+  font-family: "Inter", "Segoe UI", "Noto Sans", system-ui, sans-serif;
+  overflow: hidden;
+}
+.slide-deck { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+@media (min-width: 769px) {
+  .slide-deck {
+    max-width: calc(100vh * 16 / 9);
+    max-height: calc(100vw * 9 / 16);
+    margin: auto; position: absolute; inset: 0;
+  }
+}
+.slide {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  padding: 4% 5% 6.5% 5%;
+  opacity: 0; visibility: hidden;
+  transition: opacity .35s;
+  background: radial-gradient(circle at 85% 10%, rgba(139,123,255,.14), transparent 45%),
+              radial-gradient(circle at 10% 95%, rgba(90,209,255,.10), transparent 40%),
+              var(--bg);
+  overflow: hidden;
+}
+.slide.active { opacity: 1; visibility: visible; }
+.kicker {
+  font-size: clamp(11px, 1.05vw, 15px); letter-spacing: .18em; text-transform: uppercase;
+  color: var(--accent); font-weight: 700; margin-bottom: .45em;
+}
+h1 {
+  font-size: clamp(32px, 4.4vw, 66px); line-height: 1.06; font-weight: 800;
+  background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+h2 { font-size: clamp(22px, 2.5vw, 38px); font-weight: 800; line-height: 1.15; margin-bottom: .55em; }
+.muted { color: var(--muted); }
+.grid { display: grid; gap: 1.4vw; flex: 1; min-height: 0; }
+.g2 { grid-template-columns: 1fr 1fr; }
+.g3 { grid-template-columns: repeat(3, 1fr); }
+.g-65-35 { grid-template-columns: 1.65fr 1fr; }
+.g-35-65 { grid-template-columns: 1fr 1.65fr; }
+.card {
+  background: var(--panel); border: 1px solid rgba(255,255,255,.07);
+  border-radius: 16px; padding: 1.2vw; min-height: 0; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: center;
+}
+.card.hl { border-color: rgba(61,220,151,.45); box-shadow: 0 0 0 1px rgba(61,220,151,.15) inset; }
+.fig-img {
+  width: 100%; height: 100%; object-fit: contain; border-radius: 10px;
+}
+.stat-big { font-size: clamp(44px, 5.8vw, 88px); font-weight: 900; line-height: 1; }
+.stat-med { font-size: clamp(28px, 3.2vw, 48px); font-weight: 800; line-height: 1; }
+.good { color: var(--good); }
+.acc { color: var(--accent); }
+.acc2 { color: var(--accent-2); }
+.warn { color: var(--warn); }
+.tag {
+  display: inline-block; padding: .22em .75em; border-radius: 999px;
+  font-size: clamp(11px, .95vw, 14px); font-weight: 700;
+  background: rgba(90,209,255,.12); color: var(--accent);
+}
+.tag.good { background: rgba(61,220,151,.14); color: var(--good); }
+.tag.acc2 { background: rgba(139,123,255,.16); color: var(--accent-2); }
+.pill-row { display: flex; gap: .7vw; flex-wrap: wrap; align-items: center; }
+.chart-box { position: relative; width: 100%; height: 100%; min-height: 0; }
+.footer {
+  position: absolute; left: 5%; bottom: 2.2%;
+  font-size: clamp(9px, .8vw, 12px); color: var(--muted);
+}
+.center { text-align: center; align-items: center; }
+.subtitle { font-size: clamp(14px, 1.45vw, 22px); color: var(--muted); margin-top: .5em; }
+.caption { font-size: clamp(11px, 1.0vw, 15px); color: var(--muted); text-align: center; margin-top: .5em; }
+
+/* Video dropzone */
+.video-stage {
+  flex: 1; min-height: 0; border-radius: 18px;
+  border: 2px dashed rgba(90,209,255,.38);
+  background: rgba(19,26,46,.85);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  position: relative; overflow: hidden; cursor: pointer;
+  transition: border-color .2s, background .2s;
+}
+.video-stage.dragover {
+  border-color: var(--good); background: rgba(61,220,151,.08);
+}
+.video-stage.has-video {
+  border-style: solid; border-color: rgba(255,255,255,.12); background: #000; cursor: default;
+}
+.video-stage video {
+  width: 100%; height: 100%; object-fit: contain; display: none;
+}
+.video-stage.has-video video { display: block; }
+.video-stage.has-video .video-prompt { display: none; }
+.video-prompt {
+  display: flex; flex-direction: column; align-items: center; gap: 1vw; text-align: center; padding: 2vw;
+}
+.upload-btn {
+  background: var(--grad); color: #05080f; border: none; border-radius: 999px;
+  padding: .65em 1.6em; font-size: clamp(13px, 1.15vw, 17px); font-weight: 800; cursor: pointer;
+}
+.replace-btn {
+  display: none; position: absolute; top: 14px; right: 14px; z-index: 5;
+  background: rgba(11,16,32,.78); color: #fff; border: 1px solid rgba(255,255,255,.2);
+  border-radius: 999px; padding: .4em 1em; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.video-stage.has-video .replace-btn { display: inline-block; }
+
+.progress-bar { position: fixed; top: 0; left: 0; height: 3px; background: var(--grad); transition: width .3s; z-index: 1000; }
+.nav-controls {
+  position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 16px; z-index: 1000;
+}
+.nav-btn {
+  background: rgba(255,255,255,.09); border: none; color: #fff;
+  width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-size: 16px;
+}
+.nav-btn:hover { background: rgba(255,255,255,.22); }
+.slide-counter { color: rgba(255,255,255,.6); font-size: 13px; }
+@media (max-width: 768px) {
+  .g2, .g3, .g-65-35, .g-35-65 { grid-template-columns: 1fr; }
+  .slide { overflow-y: auto; }
+}
+</style>
+</head>
+<body>
+<div class="progress-bar" id="progressBar"></div>
+<div class="slide-deck">
+
+<!-- 1. COVER (VISUAL HERO) -->
+<div class="slide active">
+  <div class="kicker">PhD Progress Update · Dec 2026</div>
+  <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:2vw; margin-bottom:1.4vw;">
+    <div>
+      <h1>Cross-Sensor Tactile AI</h1>
+      <p class="subtitle">Train on Flat (20×20) → Zero-Shot on Hemisphere (10×10)</p>
+    </div>
+    <div style="text-align:right; flex-shrink:0;">
+      <div class="stat-big good">98.6%</div>
+      <span class="tag good">Zero-Shot · Unseen Shape</span>
+    </div>
+  </div>
+  <div class="card" style="flex:1; padding:1vw;">
+    <img class="fig-img" src="slide_figures/fig_3d_sensors.png" alt="Real 3D Flat 20x20 and Hemisphere 10x10 sensors with touch trajectory">
+  </div>
+  <div class="footer">Unitree G1 Whole-Body Touch Project · One Shared Model</div>
+</div>
+
+<!-- 2. SENSORS & DATASET (VISUAL) -->
+<div class="slide">
+  <div class="kicker">Setup & Data</div>
+  <h2>2 Distinct Skins · 5 Gestures · 1 Shared Pipeline</h2>
+  <div class="grid g-35-65">
+    <div style="display:flex; flex-direction:column; gap:1.2vw; min-height:0;">
+      <div class="card center" style="flex:1;">
+        <span class="tag">TRAIN</span>
+        <div class="stat-med acc" style="margin:.35em 0 .15em;">20 × 20</div>
+        <div class="muted">Flat · 400 taxels · 19 cm</div>
+      </div>
+      <div style="text-align:center; font-size:clamp(18px,2vw,28px); color:var(--good); font-weight:800; line-height:1;">↓  Zero-Shot Transfer  ↓</div>
+      <div class="card center" style="flex:1;">
+        <span class="tag acc2">UNSEEN TEST</span>
+        <div class="stat-med acc2" style="margin:.35em 0 .15em;">10 × 10</div>
+        <div class="muted">Hemisphere · 100 taxels · 8 cm dome</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="chart-box"><canvas id="datasetChart"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- 3. REAL GESTURE SIGNATURES (FULL-BLEED FIGURE) -->
+<div class="slide">
+  <div class="kicker">Real Recorded Signals</div>
+  <h2>Same Gesture, Different 3D Surface & Scale</h2>
+  <div class="card" style="flex:1; padding:1vw;">
+    <img class="fig-img" src="slide_figures/fig_gestures_grid.png" alt="Real touch heatmaps and trajectories across 5 gestures on Flat vs Hemisphere">
+  </div>
+  <div class="caption">Orange = start · Cyan = centroid trajectory · Green = end · Real capacitive heatmaps</div>
+</div>
+
+<!-- 4. MODEL ARCHITECTURE (CLEAN SVG DIAGRAM) -->
+<div class="slide">
+  <div class="kicker">Cross-Sensor AI Architecture</div>
+  <h2>GeoConformer: 3D Geometry + Scale-Invariant Motion</h2>
+  <div class="card" style="flex:1; padding:1.2vw;">
+    <svg viewBox="0 0 1120 420" style="width:100%; height:100%;" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="gCyan" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#5ad1ff"/><stop offset="100%" stop-color="#8b7bff"/>
+        </linearGradient>
+        <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#5ad1ff"/>
+        </marker>
+        <marker id="arrGood" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#3ddc97"/>
+        </marker>
+      </defs>
+
+      <!-- Input Node -->
+      <rect x="20" y="130" width="205" height="160" rx="18" fill="#1a2340" stroke="#5ad1ff" stroke-width="2.5"/>
+      <text x="122" y="168" fill="#5ad1ff" font-size="16" font-weight="800" text-anchor="middle">ANY 3D SKIN</text>
+      <text x="122" y="200" fill="#e8ecf7" font-size="15" font-weight="600" text-anchor="middle">3D Pos (x, y, z)</text>
+      <text x="122" y="226" fill="#e8ecf7" font-size="15" font-weight="600" text-anchor="middle">Surface Normals (n)</text>
+      <text x="122" y="252" fill="#e8ecf7" font-size="15" font-weight="600" text-anchor="middle">Signal s(t) + ∂s/∂t</text>
+      <text x="122" y="276" fill="#9aa5c4" font-size="12" text-anchor="middle">No sensor IDs</text>
+
+      <!-- Arrows to 2 streams -->
+      <path d="M 225 180 C 265 180, 265 105, 305 105" fill="none" stroke="#5ad1ff" stroke-width="2.5" marker-end="url(#arr)"/>
+      <path d="M 225 240 C 265 240, 265 315, 305 315" fill="none" stroke="#5ad1ff" stroke-width="2.5" marker-end="url(#arr)"/>
+
+      <!-- Stream 1 -->
+      <rect x="315" y="35" width="380" height="140" rx="18" fill="#1a2340" stroke="#8b7bff" stroke-width="2.5"/>
+      <text x="505" y="72" fill="#8b7bff" font-size="17" font-weight="800" text-anchor="middle">Stream 1 · 3D Patch Conformer</text>
+      <rect x="338" y="92" width="102" height="58" rx="10" fill="#131a2e" stroke="rgba(255,255,255,.12)"/>
+      <text x="389" y="117" fill="#e8ecf7" font-size="13" font-weight="700" text-anchor="middle">3D Patches</text>
+      <text x="389" y="136" fill="#9aa5c4" font-size="11" text-anchor="middle">Area-based</text>
+      <rect x="454" y="92" width="108" height="58" rx="10" fill="#131a2e" stroke="rgba(255,255,255,.12)"/>
+      <text x="508" y="117" fill="#e8ecf7" font-size="13" font-weight="700" text-anchor="middle">Geo Attention</text>
+      <text x="508" y="136" fill="#9aa5c4" font-size="11" text-anchor="middle">Pairwise 3D</text>
+      <rect x="576" y="92" width="98" height="58" rx="10" fill="#131a2e" stroke="rgba(255,255,255,.12)"/>
+      <text x="625" y="117" fill="#e8ecf7" font-size="13" font-weight="700" text-anchor="middle">Multi-Scale</text>
+      <text x="625" y="136" fill="#9aa5c4" font-size="11" text-anchor="middle">Temp. Conv</text>
+
+      <!-- Stream 2 -->
+      <rect x="315" y="245" width="380" height="140" rx="18" fill="#1a2340" stroke="#3ddc97" stroke-width="2.5"/>
+      <text x="505" y="282" fill="#3ddc97" font-size="17" font-weight="800" text-anchor="middle">Stream 2 · Shape-Invariant Kinematics</text>
+      <rect x="338" y="302" width="105" height="58" rx="10" fill="#131a2e" stroke="rgba(255,255,255,.12)"/>
+      <text x="390" y="327" fill="#e8ecf7" font-size="13" font-weight="700" text-anchor="middle">Path / Span</text>
+      <text x="390" y="346" fill="#9aa5c4" font-size="11" text-anchor="middle">Scale-free</text>
+      <rect x="457" y="302" width="105" height="58" rx="10" fill="#131a2e" stroke="rgba(255,255,255,.12)"/>
+      <text x="509" y="327" fill="#e8ecf7" font-size="13" font-weight="700" text-anchor="middle">Roundness</text>
+      <text x="509" y="346" fill="#9aa5c4" font-size="11" text-anchor="middle">√(λ₂ / λ₁)</text>
+      <rect x="576" y="302" width="98" height="58" rx="10" fill="#131a2e" stroke="rgba(255,255,255,.12)"/>
+      <text x="625" y="327" fill="#e8ecf7" font-size="13" font-weight="700" text-anchor="middle">Turning</text>
+      <text x="625" y="346" fill="#9aa5c4" font-size="11" text-anchor="middle">Speed &amp; Area</text>
+
+      <!-- Virtual Bending badge -->
+      <rect x="395" y="191" width="220" height="38" rx="19" fill="rgba(255,181,71,.14)" stroke="#ffb547" stroke-width="1.5"/>
+      <text x="505" y="215" fill="#ffb547" font-size="13" font-weight="800" text-anchor="middle">+ Virtual 3D Bending Aug</text>
+
+      <!-- Merge arrows -->
+      <path d="M 695 105 C 740 105, 740 190, 775 190" fill="none" stroke="#5ad1ff" stroke-width="2.5" marker-end="url(#arr)"/>
+      <path d="M 695 315 C 740 315, 740 230, 775 230" fill="none" stroke="#3ddc97" stroke-width="2.5" marker-end="url(#arrGood)"/>
+
+      <!-- Fusion -->
+      <rect x="785" y="145" width="110" height="130" rx="18" fill="url(#gCyan)"/>
+      <text x="840" y="205" fill="#05080f" font-size="17" font-weight="900" text-anchor="middle">FUSE</text>
+      <text x="840" y="228" fill="#05080f" font-size="13" font-weight="700" text-anchor="middle">MLP Head</text>
+
+      <!-- Arrow to Output -->
+      <path d="M 895 210 L 940 210" fill="none" stroke="#3ddc97" stroke-width="3" marker-end="url(#arrGood)"/>
+
+      <!-- Output -->
+      <rect x="950" y="100" width="150" height="220" rx="18" fill="#1a2340" stroke="#3ddc97" stroke-width="2.5"/>
+      <text x="1025" y="134" fill="#3ddc97" font-size="15" font-weight="800" text-anchor="middle">INTENT</text>
+      <text x="1025" y="168" fill="#e8ecf7" font-size="15" font-weight="600" text-anchor="middle">Tap</text>
+      <text x="1025" y="198" fill="#e8ecf7" font-size="15" font-weight="600" text-anchor="middle">Press</text>
+      <text x="1025" y="228" fill="#e8ecf7" font-size="15" font-weight="600" text-anchor="middle">Pet</text>
+      <text x="1025" y="258" fill="#e8ecf7" font-size="15" font-weight="600" text-anchor="middle">Circle Swipe</text>
+      <text x="1025" y="288" fill="#e8ecf7" font-size="15" font-weight="600" text-anchor="middle">Horiz. Swipe</text>
+    </svg>
+  </div>
+</div>
+
+<!-- 5. KEY INSIGHT: SCALE INVARIANCE (2 CHARTS, ZERO PARAGRAPHS) -->
+<div class="slide">
+  <div class="kicker">Key Breakthrough</div>
+  <h2>Normalising Motion by Sensor Span Unlocked Zero-Shot Swipes</h2>
+  <div class="grid g2">
+    <div class="card">
+      <div class="chart-box"><canvas id="scaleChart"></canvas></div>
+    </div>
+    <div class="card hl">
+      <div class="chart-box"><canvas id="beforeAfterChart"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- 6. HEADLINE CROSS-SENSOR RESULTS (BIG NUMBERS + 2 CHARTS) -->
+<div class="slide">
+  <div class="kicker">Cross-Sensor Results</div>
+  <h2>Trained on Flat Only → 98.6% on Unseen Hemisphere</h2>
+  <div class="grid g2">
+    <div class="card hl" style="gap:1vw;">
+      <div style="display:flex; align-items:baseline; justify-content:space-between;">
+        <div>
+          <span class="stat-med good">218 / 221</span>
+          <span class="muted" style="margin-left:.6em; font-size:clamp(12px,1.1vw,16px);">5-class zero-shot</span>
+        </div>
+        <span class="tag good">Flat → Hemisphere</span>
+      </div>
+      <div class="chart-box" style="flex:1;"><canvas id="zeroShotChart"></canvas></div>
+    </div>
+    <div class="card" style="gap:1vw;">
+      <div style="display:flex; align-items:baseline; justify-content:space-between;">
+        <div>
+          <span class="stat-med acc">99.5%</span>
+          <span class="muted" style="margin-left:.6em; font-size:clamp(12px,1.1vw,16px);">H → F · 3-class CV</span>
+        </div>
+        <span class="tag">Model Comparison</span>
+      </div>
+      <div class="chart-box" style="flex:1;"><canvas id="threeClassChart"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- 7. LIVE DEMO VIDEO (UPLOAD / EMBED PAGE) -->
+<div class="slide">
+  <div class="kicker">Live Demo</div>
+  <h2>Real-Time Cross-Sensor Recognition</h2>
+  <!-- To hardcode a video file permanently, add src="demo.mp4" to the <video> tag and class="video-stage has-video" -->
+  <div class="video-stage" id="videoStage">
+    <button class="replace-btn" id="replaceVideoBtn" type="button">Change Video</button>
+    <video id="demoVideo" controls playsinline></video>
+    <div class="video-prompt" id="videoPrompt">
+      <svg width="72" height="72" viewBox="0 0 72 72" fill="none">
+        <circle cx="36" cy="36" r="34" stroke="#5ad1ff" stroke-width="2.5" stroke-dasharray="6 5"/>
+        <polygon points="30,23 52,36 30,49" fill="#5ad1ff"/>
+      </svg>
+      <div style="font-size:clamp(18px,2vw,28px); font-weight:800;">Drop Demo Video Here</div>
+      <div class="muted" style="font-size:clamp(12px,1.1vw,16px);">MP4 · MOV · WebM (plays locally in browser)</div>
+      <button class="upload-btn" id="chooseVideoBtn" type="button">Upload Video</button>
+    </div>
+    <input type="file" id="videoInput" accept="video/*" style="display:none">
+  </div>
+</div>
+
+<!-- 8. NEXT STEPS (VISUAL 3-STEP ROADMAP) -->
+<div class="slide">
+  <div class="kicker">Next Steps</div>
+  <h2>From Bench Sensors to Whole-Body Unitree G1</h2>
+  <div class="grid g3" style="align-items:stretch;">
+    <div class="card center" style="gap:1vw;">
+      <svg width="74" height="74" viewBox="0 0 74 74" fill="none">
+        <circle cx="37" cy="37" r="33" fill="rgba(90,209,255,.12)" stroke="#5ad1ff" stroke-width="2.5"/>
+        <path d="M23 38 L33 48 L52 27" stroke="#5ad1ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="tag">STEP 1</span>
+      <div class="stat-med" style="font-size:clamp(20px,2.1vw,32px);">Blind Test</div>
+      <div class="muted" style="font-size:clamp(12px,1.1vw,16px);">Fresh sessions · 5–10 users</div>
+    </div>
+    <div class="card center" style="gap:1vw;">
+      <svg width="74" height="74" viewBox="0 0 74 74" fill="none">
+        <circle cx="37" cy="37" r="33" fill="rgba(139,123,255,.12)" stroke="#8b7bff" stroke-width="2.5"/>
+        <circle cx="37" cy="24" r="7" stroke="#8b7bff" stroke-width="3"/>
+        <rect x="25" y="35" width="24" height="22" rx="6" stroke="#8b7bff" stroke-width="3"/>
+      </svg>
+      <span class="tag acc2">STEP 2</span>
+      <div class="stat-med" style="font-size:clamp(20px,2.1vw,32px);">Unitree G1</div>
+      <div class="muted" style="font-size:clamp(12px,1.1vw,16px);">Head · Chest · Back skins</div>
+    </div>
+    <div class="card center hl" style="gap:1vw;">
+      <svg width="74" height="74" viewBox="0 0 74 74" fill="none">
+        <circle cx="37" cy="37" r="33" fill="rgba(61,220,151,.12)" stroke="#3ddc97" stroke-width="2.5"/>
+        <path d="M24 41 C24 30, 37 25, 37 35 C37 25, 50 30, 50 41 C50 50, 37 56, 37 56 C37 56, 24 50, 24 41 Z" stroke="#3ddc97" stroke-width="3" fill="none"/>
+      </svg>
+      <span class="tag good">STEP 3</span>
+      <div class="stat-med" style="font-size:clamp(20px,2.1vw,32px);">Social Intent</div>
+      <div class="muted" style="font-size:clamp(12px,1.1vw,16px);">Hug · Push · Pat · Multi-skin</div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<div class="nav-controls">
+  <button class="nav-btn" onclick="prevSlide()">←</button>
+  <span class="slide-counter"><span id="current">1</span> / <span id="total">1</span></span>
+  <button class="nav-btn" onclick="nextSlide()">→</button>
+</div>
+
+<script>
+let current = 1;
+const slides = document.querySelectorAll('.slide');
+const total = slides.length;
+document.getElementById('total').textContent = total;
+const built = {};
+
+function showSlide(n) {
+  n = Math.max(1, Math.min(total, n));
+  current = n;
+  slides.forEach((s, i) => s.classList.toggle('active', i === n - 1));
+  document.getElementById('current').textContent = n;
+  document.getElementById('progressBar').style.width = (n / total * 100) + '%';
+  buildCharts(n);
+}
+function nextSlide() { showSlide(current + 1); }
+function prevSlide() { showSlide(current - 1); }
+
+document.addEventListener('keydown', e => {
+  if (document.activeElement && document.activeElement.tagName === 'VIDEO') return;
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); nextSlide(); }
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prevSlide(); }
+});
+document.addEventListener('click', e => {
+  if (e.target.closest('.nav-controls') || e.target.closest('.video-stage')) return;
+  nextSlide();
+});
+
+// Local video upload / drag-and-drop handler
+const videoStage = document.getElementById('videoStage');
+const videoInput = document.getElementById('videoInput');
+const demoVideo = document.getElementById('demoVideo');
+const chooseVideoBtn = document.getElementById('chooseVideoBtn');
+const replaceVideoBtn = document.getElementById('replaceVideoBtn');
+let currentVideoUrl = null;
+
+function loadVideoFile(file) {
+  if (!file || !file.type.startsWith('video/')) return;
+  if (currentVideoUrl) URL.revokeObjectURL(currentVideoUrl);
+  currentVideoUrl = URL.createObjectURL(file);
+  demoVideo.src = currentVideoUrl;
+  videoStage.classList.add('has-video');
+  demoVideo.play().catch(() => {});
+}
+
+chooseVideoBtn.addEventListener('click', e => { e.stopPropagation(); videoInput.click(); });
+replaceVideoBtn.addEventListener('click', e => { e.stopPropagation(); videoInput.click(); });
+videoStage.addEventListener('click', e => {
+  if (!videoStage.classList.contains('has-video')) videoInput.click();
+});
+videoInput.addEventListener('change', e => {
+  if (e.target.files && e.target.files[0]) loadVideoFile(e.target.files[0]);
+});
+videoStage.addEventListener('dragover', e => { e.preventDefault(); videoStage.classList.add('dragover'); });
+videoStage.addEventListener('dragleave', () => videoStage.classList.remove('dragover'));
+videoStage.addEventListener('drop', e => {
+  e.preventDefault();
+  videoStage.classList.remove('dragover');
+  if (e.dataTransfer.files && e.dataTransfer.files[0]) loadVideoFile(e.dataTransfer.files[0]);
+});
+
+const tick = '#9aa5c4', grid = 'rgba(255,255,255,0.06)';
+function axes(maxY, suffix) {
+  return {
+    x: { ticks: { color: tick, font: { size: 13 } }, grid: { color: grid } },
+    y: { min: 0, max: maxY, ticks: { color: tick, font: { size: 13 }, callback: v => v + (suffix || '') }, grid: { color: grid } }
+  };
+}
+const legend = { labels: { color: '#e8ecf7', boxWidth: 14, font: { size: 13 } } };
+
+function buildCharts(n) {
+  if (typeof Chart === 'undefined') return;
+
+  if (n === 2 && !built.d) {
+    built.d = new Chart(document.getElementById('datasetChart'), {
+      type: 'bar',
+      data: {
+        labels: ['Tap', 'Press', 'Pet', 'Circle', 'Horiz.', 'Unlabelled'],
+        datasets: [
+          { label: 'Flat 20×20 (Train)', data: [62, 60, 60, 10, 10, 60], backgroundColor: '#5ad1ff', borderRadius: 6 },
+          { label: 'Hemisphere 10×10 (Test)', data: [60, 60, 60, 21, 20, 60], backgroundColor: '#8b7bff', borderRadius: 6 }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend, title: { display: true, text: 'Segmented Contacts per Class', color: '#e8ecf7', font: { size: 15 } } },
+        scales: axes(70)
+      }
+    });
+  }
+
+  if (n === 5 && !built.s) {
+    built.s = new Chart(document.getElementById('scaleChart'), {
+      type: 'bar',
+      data: {
+        labels: ['Circle', 'Horiz.', 'Pet', 'Press', 'Tap'],
+        datasets: [
+          { label: 'Flat · Path / Span', data: [1.12, 1.25, 0.42, 0.06, 0.03], backgroundColor: '#5ad1ff', borderRadius: 6 },
+          { label: 'Hemisphere · Path / Span', data: [1.03, 0.69, 0.43, 0.14, 0.07], backgroundColor: '#8b7bff', borderRadius: 6 }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend, title: { display: true, text: 'Scale-Normalised Path (Path ÷ Sensor Span)', color: '#e8ecf7', font: { size: 15 } } },
+        scales: axes(1.4)
+      }
+    });
+  }
+
+  if (n === 5 && !built.ba) {
+    built.ba = new Chart(document.getElementById('beforeAfterChart'), {
+      type: 'bar',
+      data: {
+        labels: ['Circle Swipe', 'Horiz. Swipe', 'Overall (5-class)'],
+        datasets: [
+          { label: 'Before (Raw cm)', data: [0, 0, 78.7], backgroundColor: '#ff6b81', borderRadius: 6 },
+          { label: 'After (Span-Normalised)', data: [90.5, 95.0, 98.6], backgroundColor: '#3ddc97', borderRadius: 6 }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend, title: { display: true, text: 'Zero-Shot Flat → Hemisphere Accuracy (%)', color: '#e8ecf7', font: { size: 15 } } },
+        scales: axes(100, '%')
+      }
+    });
+  }
+
+  if (n === 6 && !built.z) {
+    built.z = new Chart(document.getElementById('zeroShotChart'), {
+      type: 'bar',
+      data: {
+        labels: ['Tap', 'Press', 'Pet', 'Horiz.', 'Circle'],
+        datasets: [
+          { label: 'Hemisphere Accuracy (%)', data: [100, 100, 100, 95.0, 90.5], backgroundColor: '#3ddc97', borderRadius: 6 }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false }, title: { display: true, text: 'Per-Class Zero-Shot Accuracy (%)', color: '#e8ecf7', font: { size: 14 } } },
+        scales: axes(100, '%')
+      }
+    });
+  }
+
+  if (n === 6 && !built.t) {
+    built.t = new Chart(document.getElementById('threeClassChart'), {
+      type: 'bar',
+      data: {
+        labels: ['Both', 'Flat → Hemi', 'Hemi → Flat'],
+        datasets: [
+          { label: 'GridCNN', data: [98.1, 78.3, 80.7], backgroundColor: '#ffb547', borderRadius: 6 },
+          { label: 'GeoMamba+JEPA', data: [97.8, 68.9, 98.9], backgroundColor: '#8b7bff', borderRadius: 6 },
+          { label: 'GeoConformer', data: [98.3, 87.2, 99.5], backgroundColor: '#3ddc97', borderRadius: 6 }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend, title: { display: true, text: '3-Class Cross-Shape Transfer (%)', color: '#e8ecf7', font: { size: 14 } } },
+        scales: axes(100, '%')
+      }
+    });
+  }
+}
+showSlide(1);
+</script>
+</body>
+</html>
