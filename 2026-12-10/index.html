@@ -203,8 +203,8 @@ h2 { font-size: clamp(22px, 2.5vw, 38px); font-weight: 800; line-height: 1.15; m
 
 <!-- 4. MODEL ARCHITECTURE (CLEAN SVG DIAGRAM) -->
 <div class="slide">
-  <div class="kicker">Cross-Sensor AI Architecture</div>
-  <h2>GeoConformer: 3D Geometry + Scale-Invariant Motion</h2>
+  <div class="kicker">How the AI Works</div>
+  <h2>One Model for Any Skin: Reads Shape + Finger Motion</h2>
   <div class="card" style="flex:1; padding:1.2vw;">
     <svg viewBox="0 0 1120 420" style="width:100%; height:100%;" xmlns="http://www.w3.org/2000/svg">
       <defs>
@@ -222,10 +222,10 @@ h2 { font-size: clamp(22px, 2.5vw, 38px); font-weight: 800; line-height: 1.15; m
       <!-- Input Node -->
       <rect x="20" y="130" width="205" height="160" rx="18" fill="#1a2340" stroke="#5ad1ff" stroke-width="2.5"/>
       <text x="122" y="168" fill="#5ad1ff" font-size="16" font-weight="800" text-anchor="middle">ANY 3D SKIN</text>
-      <text x="122" y="200" fill="#e8ecf7" font-size="15" font-weight="600" text-anchor="middle">3D Pos (x, y, z)</text>
-      <text x="122" y="226" fill="#e8ecf7" font-size="15" font-weight="600" text-anchor="middle">Surface Normals (n)</text>
-      <text x="122" y="252" fill="#e8ecf7" font-size="15" font-weight="600" text-anchor="middle">Signal s(t) + ∂s/∂t</text>
-      <text x="122" y="276" fill="#9aa5c4" font-size="12" text-anchor="middle">No sensor IDs</text>
+      <text x="122" y="200" fill="#e8ecf7" font-size="14" font-weight="600" text-anchor="middle">3D Dot Locations</text>
+      <text x="122" y="226" fill="#e8ecf7" font-size="14" font-weight="600" text-anchor="middle">Surface Curve Angle</text>
+      <text x="122" y="252" fill="#e8ecf7" font-size="14" font-weight="600" text-anchor="middle">Touch Force &amp; Change</text>
+      <text x="122" y="276" fill="#9aa5c4" font-size="12" text-anchor="middle">Works on any shape</text>
 
       <!-- Arrows to 2 streams -->
       <path d="M 225 180 C 265 180, 265 105, 305 105" fill="none" stroke="#5ad1ff" stroke-width="2.5" marker-end="url(#arr)"/>
@@ -233,33 +233,33 @@ h2 { font-size: clamp(22px, 2.5vw, 38px); font-weight: 800; line-height: 1.15; m
 
       <!-- Stream 1 -->
       <rect x="315" y="35" width="380" height="140" rx="18" fill="#1a2340" stroke="#8b7bff" stroke-width="2.5"/>
-      <text x="505" y="72" fill="#8b7bff" font-size="17" font-weight="800" text-anchor="middle">Stream 1 · 3D Patch Conformer</text>
-      <rect x="338" y="92" width="102" height="58" rx="10" fill="#131a2e" stroke="rgba(255,255,255,.12)"/>
-      <text x="389" y="117" fill="#e8ecf7" font-size="13" font-weight="700" text-anchor="middle">3D Patches</text>
-      <text x="389" y="136" fill="#9aa5c4" font-size="11" text-anchor="middle">Area-based</text>
-      <rect x="454" y="92" width="108" height="58" rx="10" fill="#131a2e" stroke="rgba(255,255,255,.12)"/>
-      <text x="508" y="117" fill="#e8ecf7" font-size="13" font-weight="700" text-anchor="middle">Geo Attention</text>
-      <text x="508" y="136" fill="#9aa5c4" font-size="11" text-anchor="middle">Pairwise 3D</text>
-      <rect x="576" y="92" width="98" height="58" rx="10" fill="#131a2e" stroke="rgba(255,255,255,.12)"/>
-      <text x="625" y="117" fill="#e8ecf7" font-size="13" font-weight="700" text-anchor="middle">Multi-Scale</text>
-      <text x="625" y="136" fill="#9aa5c4" font-size="11" text-anchor="middle">Temp. Conv</text>
+      <text x="505" y="72" fill="#8b7bff" font-size="17" font-weight="800" text-anchor="middle">Path 1 · Skin Shape &amp; Timing</text>
+      <rect x="335" y="92" width="108" height="58" rx="10" fill="#131a2e" stroke="rgba(255,255,255,.12)"/>
+      <text x="389" y="117" fill="#e8ecf7" font-size="13" font-weight="700" text-anchor="middle">Local Areas</text>
+      <text x="389" y="136" fill="#9aa5c4" font-size="11" text-anchor="middle">Group nearby</text>
+      <rect x="452" y="92" width="108" height="58" rx="10" fill="#131a2e" stroke="rgba(255,255,255,.12)"/>
+      <text x="506" y="117" fill="#e8ecf7" font-size="13" font-weight="700" text-anchor="middle">3D Layout</text>
+      <text x="506" y="136" fill="#9aa5c4" font-size="11" text-anchor="middle">Space &amp; curve</text>
+      <rect x="569" y="92" width="108" height="58" rx="10" fill="#131a2e" stroke="rgba(255,255,255,.12)"/>
+      <text x="623" y="117" fill="#e8ecf7" font-size="13" font-weight="700" text-anchor="middle">Touch Rhythm</text>
+      <text x="623" y="136" fill="#9aa5c4" font-size="11" text-anchor="middle">Fast vs slow</text>
 
       <!-- Stream 2 -->
       <rect x="315" y="245" width="380" height="140" rx="18" fill="#1a2340" stroke="#3ddc97" stroke-width="2.5"/>
-      <text x="505" y="282" fill="#3ddc97" font-size="17" font-weight="800" text-anchor="middle">Stream 2 · Shape-Invariant Kinematics</text>
-      <rect x="338" y="302" width="105" height="58" rx="10" fill="#131a2e" stroke="rgba(255,255,255,.12)"/>
-      <text x="390" y="327" fill="#e8ecf7" font-size="13" font-weight="700" text-anchor="middle">Path / Span</text>
-      <text x="390" y="346" fill="#9aa5c4" font-size="11" text-anchor="middle">Scale-free</text>
-      <rect x="457" y="302" width="105" height="58" rx="10" fill="#131a2e" stroke="rgba(255,255,255,.12)"/>
-      <text x="509" y="327" fill="#e8ecf7" font-size="13" font-weight="700" text-anchor="middle">Roundness</text>
-      <text x="509" y="346" fill="#9aa5c4" font-size="11" text-anchor="middle">√(λ₂ / λ₁)</text>
-      <rect x="576" y="302" width="98" height="58" rx="10" fill="#131a2e" stroke="rgba(255,255,255,.12)"/>
-      <text x="625" y="327" fill="#e8ecf7" font-size="13" font-weight="700" text-anchor="middle">Turning</text>
-      <text x="625" y="346" fill="#9aa5c4" font-size="11" text-anchor="middle">Speed &amp; Area</text>
+      <text x="505" y="282" fill="#3ddc97" font-size="17" font-weight="800" text-anchor="middle">Path 2 · Finger Motion Style</text>
+      <rect x="335" y="302" width="108" height="58" rx="10" fill="#131a2e" stroke="rgba(255,255,255,.12)"/>
+      <text x="389" y="327" fill="#e8ecf7" font-size="13" font-weight="700" text-anchor="middle">Relative Move</text>
+      <text x="389" y="346" fill="#9aa5c4" font-size="11" text-anchor="middle">Move ÷ size</text>
+      <rect x="452" y="302" width="108" height="58" rx="10" fill="#131a2e" stroke="rgba(255,255,255,.12)"/>
+      <text x="506" y="327" fill="#e8ecf7" font-size="13" font-weight="700" text-anchor="middle">Loop vs Line</text>
+      <text x="506" y="346" fill="#9aa5c4" font-size="11" text-anchor="middle">Circle or flat?</text>
+      <rect x="569" y="302" width="108" height="58" rx="10" fill="#131a2e" stroke="rgba(255,255,255,.12)"/>
+      <text x="623" y="327" fill="#e8ecf7" font-size="13" font-weight="700" text-anchor="middle">Motion Clues</text>
+      <text x="623" y="346" fill="#9aa5c4" font-size="11" text-anchor="middle">Turns &amp; speed</text>
 
       <!-- Virtual Bending badge -->
-      <rect x="395" y="191" width="220" height="38" rx="19" fill="rgba(255,181,71,.14)" stroke="#ffb547" stroke-width="1.5"/>
-      <text x="505" y="215" fill="#ffb547" font-size="13" font-weight="800" text-anchor="middle">+ Virtual 3D Bending Aug</text>
+      <rect x="365" y="191" width="280" height="38" rx="19" fill="rgba(255,181,71,.14)" stroke="#ffb547" stroke-width="1.5"/>
+      <text x="505" y="215" fill="#ffb547" font-size="13" font-weight="800" text-anchor="middle">+ Practice Bending Flat Skin in 3D</text>
 
       <!-- Merge arrows -->
       <path d="M 695 105 C 740 105, 740 190, 775 190" fill="none" stroke="#5ad1ff" stroke-width="2.5" marker-end="url(#arr)"/>
@@ -267,15 +267,15 @@ h2 { font-size: clamp(22px, 2.5vw, 38px); font-weight: 800; line-height: 1.15; m
 
       <!-- Fusion -->
       <rect x="785" y="145" width="110" height="130" rx="18" fill="url(#gCyan)"/>
-      <text x="840" y="205" fill="#05080f" font-size="17" font-weight="900" text-anchor="middle">FUSE</text>
-      <text x="840" y="228" fill="#05080f" font-size="13" font-weight="700" text-anchor="middle">MLP Head</text>
+      <text x="840" y="205" fill="#05080f" font-size="16" font-weight="900" text-anchor="middle">COMBINE</text>
+      <text x="840" y="228" fill="#05080f" font-size="13" font-weight="700" text-anchor="middle">Decision</text>
 
       <!-- Arrow to Output -->
       <path d="M 895 210 L 940 210" fill="none" stroke="#3ddc97" stroke-width="3" marker-end="url(#arrGood)"/>
 
       <!-- Output -->
       <rect x="950" y="100" width="150" height="220" rx="18" fill="#1a2340" stroke="#3ddc97" stroke-width="2.5"/>
-      <text x="1025" y="134" fill="#3ddc97" font-size="15" font-weight="800" text-anchor="middle">INTENT</text>
+      <text x="1025" y="134" fill="#3ddc97" font-size="15" font-weight="800" text-anchor="middle">GESTURE</text>
       <text x="1025" y="168" fill="#e8ecf7" font-size="15" font-weight="600" text-anchor="middle">Tap</text>
       <text x="1025" y="198" fill="#e8ecf7" font-size="15" font-weight="600" text-anchor="middle">Press</text>
       <text x="1025" y="228" fill="#e8ecf7" font-size="15" font-weight="600" text-anchor="middle">Pet</text>
@@ -285,21 +285,7 @@ h2 { font-size: clamp(22px, 2.5vw, 38px); font-weight: 800; line-height: 1.15; m
   </div>
 </div>
 
-<!-- 5. KEY INSIGHT: SCALE INVARIANCE (2 CHARTS, ZERO PARAGRAPHS) -->
-<div class="slide">
-  <div class="kicker">Key Breakthrough</div>
-  <h2>Normalising Motion by Sensor Span Unlocked Zero-Shot Swipes</h2>
-  <div class="grid g2">
-    <div class="card">
-      <div class="chart-box"><canvas id="scaleChart"></canvas></div>
-    </div>
-    <div class="card hl">
-      <div class="chart-box"><canvas id="beforeAfterChart"></canvas></div>
-    </div>
-  </div>
-</div>
-
-<!-- 6. HEADLINE CROSS-SENSOR RESULTS (BIG NUMBERS + 2 CHARTS) -->
+<!-- 5. HEADLINE CROSS-SENSOR RESULTS -->
 <div class="slide">
   <div class="kicker">Cross-Sensor Results</div>
   <h2>Trained on Flat Only → 98.6% on Unseen Hemisphere</h2>
@@ -327,7 +313,7 @@ h2 { font-size: clamp(22px, 2.5vw, 38px); font-weight: 800; line-height: 1.15; m
   </div>
 </div>
 
-<!-- 7. LIVE DEMO VIDEO (UPLOAD / EMBED PAGE) -->
+<!-- 6. LIVE DEMO VIDEO -->
 <div class="slide">
   <div class="kicker">Live Demo</div>
   <h2>Real-Time Cross-Sensor Recognition</h2>
@@ -348,7 +334,7 @@ h2 { font-size: clamp(22px, 2.5vw, 38px); font-weight: 800; line-height: 1.15; m
   </div>
 </div>
 
-<!-- 8. NEXT STEPS (VISUAL 3-STEP ROADMAP) -->
+<!-- 7. NEXT STEPS -->
 <div class="slide">
   <div class="kicker">Next Steps</div>
   <h2>From Bench Sensors to Whole-Body Unitree G1</h2>
@@ -483,43 +469,7 @@ function buildCharts(n) {
     });
   }
 
-  if (n === 5 && !built.s) {
-    built.s = new Chart(document.getElementById('scaleChart'), {
-      type: 'bar',
-      data: {
-        labels: ['Circle', 'Horiz.', 'Pet', 'Press', 'Tap'],
-        datasets: [
-          { label: 'Flat · Path / Span', data: [1.12, 1.25, 0.42, 0.06, 0.03], backgroundColor: '#5ad1ff', borderRadius: 6 },
-          { label: 'Hemisphere · Path / Span', data: [1.03, 0.69, 0.43, 0.14, 0.07], backgroundColor: '#8b7bff', borderRadius: 6 }
-        ]
-      },
-      options: {
-        responsive: true, maintainAspectRatio: false,
-        plugins: { legend, title: { display: true, text: 'Scale-Normalised Path (Path ÷ Sensor Span)', color: '#e8ecf7', font: { size: 15 } } },
-        scales: axes(1.4)
-      }
-    });
-  }
-
-  if (n === 5 && !built.ba) {
-    built.ba = new Chart(document.getElementById('beforeAfterChart'), {
-      type: 'bar',
-      data: {
-        labels: ['Circle Swipe', 'Horiz. Swipe', 'Overall (5-class)'],
-        datasets: [
-          { label: 'Before (Raw cm)', data: [0, 0, 78.7], backgroundColor: '#ff6b81', borderRadius: 6 },
-          { label: 'After (Span-Normalised)', data: [90.5, 95.0, 98.6], backgroundColor: '#3ddc97', borderRadius: 6 }
-        ]
-      },
-      options: {
-        responsive: true, maintainAspectRatio: false,
-        plugins: { legend, title: { display: true, text: 'Zero-Shot Flat → Hemisphere Accuracy (%)', color: '#e8ecf7', font: { size: 15 } } },
-        scales: axes(100, '%')
-      }
-    });
-  }
-
-  if (n === 6 && !built.z) {
+  if (n === 5 && !built.z) {
     built.z = new Chart(document.getElementById('zeroShotChart'), {
       type: 'bar',
       data: {
@@ -536,15 +486,15 @@ function buildCharts(n) {
     });
   }
 
-  if (n === 6 && !built.t) {
+  if (n === 5 && !built.t) {
     built.t = new Chart(document.getElementById('threeClassChart'), {
       type: 'bar',
       data: {
-        labels: ['Both', 'Flat → Hemi', 'Hemi → Flat'],
+        labels: ['Flat → Hemi', 'Hemi → Flat'],
         datasets: [
-          { label: 'GridCNN', data: [98.1, 78.3, 80.7], backgroundColor: '#ffb547', borderRadius: 6 },
-          { label: 'GeoMamba+JEPA', data: [97.8, 68.9, 98.9], backgroundColor: '#8b7bff', borderRadius: 6 },
-          { label: 'GeoConformer', data: [98.3, 87.2, 99.5], backgroundColor: '#3ddc97', borderRadius: 6 }
+          { label: 'GridCNN', data: [78.3, 80.7], backgroundColor: '#ffb547', borderRadius: 6 },
+          { label: 'GeoMamba+JEPA', data: [68.9, 98.9], backgroundColor: '#8b7bff', borderRadius: 6 },
+          { label: 'GeoConformer', data: [87.2, 99.5], backgroundColor: '#3ddc97', borderRadius: 6 }
         ]
       },
       options: {
