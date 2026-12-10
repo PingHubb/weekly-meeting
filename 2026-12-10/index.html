@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Cross-Sensor Tactile AI — Progress Update</title>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <style>
 :root {
   --bg: #0b1020;
@@ -16,7 +15,6 @@
   --accent-2: #8b7bff;
   --good: #3ddc97;
   --warn: #ffb547;
-  --bad: #ff6b81;
   --grad: linear-gradient(135deg, #5ad1ff 0%, #8b7bff 100%);
 }
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -37,9 +35,9 @@ body {
 .slide {
   position: absolute; inset: 0;
   display: flex; flex-direction: column;
-  padding: 4% 5% 6.5% 5%;
+  padding: 3.6% 5% 6.2% 5%;
   opacity: 0; visibility: hidden;
-  transition: opacity .35s;
+  transition: opacity .3s ease;
   background: radial-gradient(circle at 85% 10%, rgba(139,123,255,.14), transparent 45%),
               radial-gradient(circle at 10% 95%, rgba(90,209,255,.10), transparent 40%),
               var(--bg);
@@ -47,85 +45,110 @@ body {
 }
 .slide.active { opacity: 1; visibility: visible; }
 .kicker {
-  font-size: clamp(11px, 1.05vw, 15px); letter-spacing: .18em; text-transform: uppercase;
-  color: var(--accent); font-weight: 700; margin-bottom: .45em;
+  font-size: clamp(11px, 1.0vw, 15px); letter-spacing: .18em; text-transform: uppercase;
+  color: var(--accent); font-weight: 700; margin-bottom: .4em;
 }
 h1 {
-  font-size: clamp(32px, 4.4vw, 66px); line-height: 1.06; font-weight: 800;
+  font-size: clamp(32px, 4.2vw, 64px); line-height: 1.06; font-weight: 800;
   background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
 }
-h2 { font-size: clamp(22px, 2.5vw, 38px); font-weight: 800; line-height: 1.15; margin-bottom: .55em; }
+h2 { font-size: clamp(22px, 2.45vw, 38px); font-weight: 800; line-height: 1.15; margin-bottom: .5em; }
 .muted { color: var(--muted); }
 .grid { display: grid; gap: 1.4vw; flex: 1; min-height: 0; }
 .g2 { grid-template-columns: 1fr 1fr; }
-.g3 { grid-template-columns: repeat(3, 1fr); }
-.g-65-35 { grid-template-columns: 1.65fr 1fr; }
 .g-35-65 { grid-template-columns: 1fr 1.65fr; }
+.g-demo { grid-template-columns: 1.15fr 1fr; gap: 2vw; align-items: stretch; }
 .card {
-  background: var(--panel); border: 1px solid rgba(255,255,255,.07);
-  border-radius: 16px; padding: 1.2vw; min-height: 0; overflow: hidden;
+  background: var(--panel); border: 1px solid rgba(255,255,255,.08);
+  border-radius: 16px; padding: 1.25vw; min-height: 0; overflow: hidden;
   display: flex; flex-direction: column; justify-content: center;
 }
 .card.hl { border-color: rgba(61,220,151,.45); box-shadow: 0 0 0 1px rgba(61,220,151,.15) inset; }
 .fig-img {
-  width: 100%; height: 100%; object-fit: contain; border-radius: 10px;
+  width: 100%; height: 100%; min-height: 0; object-fit: contain; border-radius: 10px;
 }
-.stat-big { font-size: clamp(44px, 5.8vw, 88px); font-weight: 900; line-height: 1; }
-.stat-med { font-size: clamp(28px, 3.2vw, 48px); font-weight: 800; line-height: 1; }
+.svg-fit { width: 100%; height: 100%; min-height: 0; display: block; }
+.stat-big { font-size: clamp(44px, 5.6vw, 84px); font-weight: 900; line-height: 1; }
+.stat-med { font-size: clamp(26px, 3.0vw, 46px); font-weight: 800; line-height: 1.08; }
 .good { color: var(--good); }
 .acc { color: var(--accent); }
 .acc2 { color: var(--accent-2); }
 .warn { color: var(--warn); }
 .tag {
-  display: inline-block; padding: .22em .75em; border-radius: 999px;
-  font-size: clamp(11px, .95vw, 14px); font-weight: 700;
+  display: inline-block; padding: .24em .78em; border-radius: 999px;
+  font-size: clamp(11px, .92vw, 14px); font-weight: 700;
   background: rgba(90,209,255,.12); color: var(--accent);
 }
 .tag.good { background: rgba(61,220,151,.14); color: var(--good); }
 .tag.acc2 { background: rgba(139,123,255,.16); color: var(--accent-2); }
-.pill-row { display: flex; gap: .7vw; flex-wrap: wrap; align-items: center; }
-.chart-box { position: relative; width: 100%; height: 100%; min-height: 0; }
+.tag.warn { background: rgba(255,181,71,.14); color: var(--warn); }
 .footer {
-  position: absolute; left: 5%; bottom: 2.2%;
-  font-size: clamp(9px, .8vw, 12px); color: var(--muted);
+  position: absolute; left: 5%; bottom: 2.1%;
+  font-size: clamp(10px, .82vw, 12px); color: var(--muted);
 }
 .center { text-align: center; align-items: center; }
-.subtitle { font-size: clamp(14px, 1.45vw, 22px); color: var(--muted); margin-top: .5em; }
-.caption { font-size: clamp(11px, 1.0vw, 15px); color: var(--muted); text-align: center; margin-top: .5em; }
+.subtitle { font-size: clamp(14px, 1.4vw, 22px); color: var(--muted); margin-top: .45em; }
+.caption { font-size: clamp(11px, .96vw, 14px); color: var(--muted); text-align: center; margin-top: .55em; line-height: 1.35; }
 
-/* Video dropzone */
-.video-stage {
-  flex: 1; min-height: 0; border-radius: 18px;
-  border: 2px dashed rgba(90,209,255,.38);
-  background: rgba(19,26,46,.85);
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  position: relative; overflow: hidden; cursor: pointer;
-  transition: border-color .2s, background .2s;
+/* Slide 5 cards */
+.res-head {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 1vw; margin-bottom: .4vw;
 }
-.video-stage.dragover {
-  border-color: var(--good); background: rgba(61,220,151,.08);
+.res-title { font-size: clamp(15px, 1.35vw, 21px); font-weight: 800; line-height: 1.2; color: var(--text); }
+.res-sub { font-size: clamp(11px, .95vw, 14px); color: var(--muted); margin-top: .25em; }
+.rhs-stack {
+  flex: 1; min-height: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: space-evenly; padding: .5vw .6vw;
 }
-.video-stage.has-video {
-  border-style: solid; border-color: rgba(255,255,255,.12); background: #000; cursor: default;
+.miss-callout {
+  background: rgba(255,181,71,.09);
+  border: 1px solid rgba(255,181,71,.42);
+  border-radius: 12px;
+  padding: .7em 1.2em;
+  text-align: center;
+  font-size: clamp(12px, 1.05vw, 16px);
+  color: var(--text);
 }
-.video-stage video {
-  width: 100%; height: 100%; object-fit: contain; display: none;
+.miss-callout strong { color: var(--warn); }
+
+/* Slide 6 video & action callouts */
+.video-frame {
+  min-height: 0; height: 100%; border-radius: 18px;
+  border: 1px solid rgba(255,255,255,.12);
+  background: #060913;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden; padding: .4vw;
 }
-.video-stage.has-video video { display: block; }
-.video-stage.has-video .video-prompt { display: none; }
-.video-prompt {
-  display: flex; flex-direction: column; align-items: center; gap: 1vw; text-align: center; padding: 2vw;
+.video-frame video {
+  height: 100%; width: auto; max-width: 100%; max-height: 100%;
+  object-fit: contain; border-radius: 12px; background: #000;
 }
-.upload-btn {
-  background: var(--grad); color: #05080f; border: none; border-radius: 999px;
-  padding: .65em 1.6em; font-size: clamp(13px, 1.15vw, 17px); font-weight: 800; cursor: pointer;
+.demo-notes {
+  display: flex; flex-direction: column; justify-content: center; gap: 1.2vw;
+  min-height: 0; padding-right: 1vw;
 }
-.replace-btn {
-  display: none; position: absolute; top: 14px; right: 14px; z-index: 5;
-  background: rgba(11,16,32,.78); color: #fff; border: 1px solid rgba(255,255,255,.2);
-  border-radius: 999px; padding: .4em 1em; font-size: 13px; font-weight: 600; cursor: pointer;
+.step-card {
+  background: var(--panel); border: 1px solid rgba(255,255,255,.08);
+  border-left: 4px solid var(--accent); border-radius: 14px;
+  padding: 1.15vw 1.4vw; display: flex; flex-direction: column; gap: .35em;
 }
-.video-stage.has-video .replace-btn { display: inline-block; }
+.step-card.back { border-left-color: var(--good); }
+.step-trigger { font-size: clamp(12px, 1.05vw, 16px); color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .08em; }
+.step-action { font-size: clamp(22px, 2.25vw, 34px); font-weight: 800; color: var(--text); line-height: 1.15; }
+.step-card.front .step-action span { color: var(--accent); }
+.step-card.back .step-action span { color: var(--good); }
+
+/* Slide 7 legend */
+.legend-strip {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 1.8vw;
+  padding-bottom: .55vw; margin-bottom: .4vw;
+  border-bottom: 1px solid rgba(255,255,255,.07);
+  font-size: clamp(12px, 1.0vw, 15px); color: var(--text); font-weight: 600;
+}
+.legend-item { display: inline-flex; align-items: center; gap: .5em; }
+.swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; flex-shrink: 0; }
+.swatch.fitted { background: #3fd0ff; box-shadow: 0 0 8px rgba(63,208,255,.55); }
+.swatch.planned { background: rgba(139,123,255,.5); border: 1.5px solid #cbbdff; }
 
 .progress-bar { position: fixed; top: 0; left: 0; height: 3px; background: var(--grad); transition: width .3s; z-index: 1000; }
 .nav-controls {
@@ -137,10 +160,22 @@ h2 { font-size: clamp(22px, 2.5vw, 38px); font-weight: 800; line-height: 1.15; m
   width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-size: 16px;
 }
 .nav-btn:hover { background: rgba(255,255,255,.22); }
-.slide-counter { color: rgba(255,255,255,.6); font-size: 13px; }
+.slide-counter { color: rgba(255,255,255,.65); font-size: 13px; }
+
 @media (max-width: 768px) {
-  .g2, .g3, .g-65-35, .g-35-65 { grid-template-columns: 1fr; }
-  .slide { overflow-y: auto; }
+  body { overflow-y: auto; overflow-x: hidden; }
+  .slide-deck { height: auto; min-height: 100vh; overflow: visible; }
+  .slide {
+    position: relative; inset: auto; display: none;
+    height: auto; min-height: 100vh;
+    padding: 20px 16px 84px 16px; overflow: visible;
+  }
+  .slide.active { display: flex; opacity: 1; visibility: visible; }
+  .g2, .g-35-65, .g-demo { grid-template-columns: 1fr; gap: 14px; }
+  .card { min-height: auto; overflow: visible; padding: 14px; }
+  .video-frame { height: 58vh; }
+  .demo-notes { padding-right: 0; }
+  .footer { position: static; margin-top: 12px; }
 }
 </style>
 </head>
@@ -148,65 +183,125 @@ h2 { font-size: clamp(22px, 2.5vw, 38px); font-weight: 800; line-height: 1.15; m
 <div class="progress-bar" id="progressBar"></div>
 <div class="slide-deck">
 
-<!-- 1. COVER (VISUAL HERO) -->
+<!-- 1. COVER -->
 <div class="slide active">
   <div class="kicker">PhD Progress Update · Dec 2026</div>
-  <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:2vw; margin-bottom:1.4vw;">
+  <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:2vw; margin-bottom:1.1vw;">
     <div>
       <h1>Cross-Sensor Tactile AI</h1>
-      <p class="subtitle">Train on Flat (20×20) → Zero-Shot on Hemisphere (10×10)</p>
+      <p class="subtitle">Flat (20×20) Training → Hemisphere (10×10) Evaluation</p>
     </div>
     <div style="text-align:right; flex-shrink:0;">
       <div class="stat-big good">98.6%</div>
-      <span class="tag good">Zero-Shot · Unseen Shape</span>
+      <span class="tag good">218 / 221 hemisphere contacts</span>
     </div>
   </div>
   <div class="card" style="flex:1; padding:1vw;">
-    <img class="fig-img" src="slide_figures/fig_3d_sensors.png" alt="Real 3D Flat 20x20 and Hemisphere 10x10 sensors with touch trajectory">
+    <img class="fig-img" src="slide_figures/fig_3d_sensors.png" alt="Real 3D Flat 20x20 and Hemisphere 10x10 sensors with circular swipe trajectory">
   </div>
+  <div class="caption">Cyan traces the estimated contact centre of one circular swipe on each skin.</div>
   <div class="footer">Unitree G1 Whole-Body Touch Project · One Shared Model</div>
 </div>
 
-<!-- 2. SENSORS & DATASET (VISUAL) -->
+<!-- 2. SETUP & DATA -->
 <div class="slide">
-  <div class="kicker">Setup & Data</div>
-  <h2>2 Distinct Skins · 5 Gestures · 1 Shared Pipeline</h2>
+  <div class="kicker">Setup &amp; Data</div>
+  <h2>202 Flat Training Contacts · 221 Hemisphere Test Contacts</h2>
   <div class="grid g-35-65">
-    <div style="display:flex; flex-direction:column; gap:1.2vw; min-height:0;">
+    <div style="display:flex; flex-direction:column; gap:1.1vw; min-height:0;">
       <div class="card center" style="flex:1;">
         <span class="tag">TRAIN</span>
-        <div class="stat-med acc" style="margin:.35em 0 .15em;">20 × 20</div>
-        <div class="muted">Flat · 400 taxels · 19 cm</div>
+        <div class="stat-med acc" style="margin:.32em 0 .15em;">20 × 20</div>
+        <div class="muted">Flat · 400 taxels · 19 cm span</div>
       </div>
-      <div style="text-align:center; font-size:clamp(18px,2vw,28px); color:var(--good); font-weight:800; line-height:1;">↓  Zero-Shot Transfer  ↓</div>
+      <div style="text-align:center; font-size:clamp(16px,1.8vw,25px); color:var(--good); font-weight:800; line-height:1;">↓  Cross-Shape Transfer  ↓</div>
       <div class="card center" style="flex:1;">
-        <span class="tag acc2">UNSEEN TEST</span>
-        <div class="stat-med acc2" style="margin:.35em 0 .15em;">10 × 10</div>
-        <div class="muted">Hemisphere · 100 taxels · 8 cm dome</div>
+        <span class="tag acc2">TEST</span>
+        <div class="stat-med acc2" style="margin:.32em 0 .15em;">10 × 10</div>
+        <div class="muted">Hemisphere · 100 taxels · 8 cm diameter</div>
       </div>
     </div>
-    <div class="card">
-      <div class="chart-box"><canvas id="datasetChart"></canvas></div>
+    <div class="card" style="justify-content:space-between; gap:.5vw;">
+      <svg class="svg-fit" viewBox="0 0 700 410" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Labelled contacts per gesture on flat vs hemisphere sensors">
+        <text x="350" y="24" fill="#e8ecf7" font-size="18" font-weight="800" text-anchor="middle">Labelled Contacts per Gesture</text>
+        <!-- Legend -->
+        <rect x="135" y="42" width="14" height="14" rx="3" fill="#5ad1ff"/>
+        <text x="156" y="54" fill="#e8ecf7" font-size="14" font-weight="600">Flat 20×20 Train (202)</text>
+        <rect x="365" y="42" width="14" height="14" rx="3" fill="#8b7bff"/>
+        <text x="386" y="54" fill="#e8ecf7" font-size="14" font-weight="600">Hemisphere 10×10 Test (221)</text>
+
+        <!-- Gridlines: plot y in [82, 342] (height 260 for 0..70) -->
+        <line x1="64" y1="342" x2="668" y2="342" stroke="rgba(255,255,255,0.20)" stroke-width="1.2"/>
+        <line x1="64" y1="268" x2="668" y2="268" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+        <line x1="64" y1="193" x2="668" y2="193" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+        <line x1="64" y1="119" x2="668" y2="119" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+        <line x1="64" y1="82"  x2="668" y2="82"  stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+
+        <!-- Y-axis ticks -->
+        <text x="52" y="347" fill="#9aa5c4" font-size="13" text-anchor="end">0</text>
+        <text x="52" y="273" fill="#9aa5c4" font-size="13" text-anchor="end">20</text>
+        <text x="52" y="198" fill="#9aa5c4" font-size="13" text-anchor="end">40</text>
+        <text x="52" y="124" fill="#9aa5c4" font-size="13" text-anchor="end">60</text>
+        <text x="52" y="87"  fill="#9aa5c4" font-size="13" text-anchor="end">70</text>
+
+        <!-- Tap: 62 (h=230.3, y=111.7), 60 (h=222.9, y=119.1) -->
+        <rect x="86"  y="111.7" width="38" height="230.3" rx="6" fill="#5ad1ff"/>
+        <text x="105" y="103" fill="#5ad1ff" font-size="13" font-weight="800" text-anchor="middle">62</text>
+        <rect x="130" y="119.1" width="38" height="222.9" rx="6" fill="#8b7bff"/>
+        <text x="149" y="110" fill="#cbbdff" font-size="13" font-weight="800" text-anchor="middle">60</text>
+        <text x="127" y="368" fill="#e8ecf7" font-size="14" font-weight="700" text-anchor="middle">Tap</text>
+
+        <!-- Press: 60, 60 -->
+        <rect x="206" y="119.1" width="38" height="222.9" rx="6" fill="#5ad1ff"/>
+        <text x="225" y="110" fill="#5ad1ff" font-size="13" font-weight="800" text-anchor="middle">60</text>
+        <rect x="250" y="119.1" width="38" height="222.9" rx="6" fill="#8b7bff"/>
+        <text x="269" y="110" fill="#cbbdff" font-size="13" font-weight="800" text-anchor="middle">60</text>
+        <text x="247" y="368" fill="#e8ecf7" font-size="14" font-weight="700" text-anchor="middle">Press</text>
+
+        <!-- Pet: 60, 60 -->
+        <rect x="326" y="119.1" width="38" height="222.9" rx="6" fill="#5ad1ff"/>
+        <text x="345" y="110" fill="#5ad1ff" font-size="13" font-weight="800" text-anchor="middle">60</text>
+        <rect x="370" y="119.1" width="38" height="222.9" rx="6" fill="#8b7bff"/>
+        <text x="389" y="110" fill="#cbbdff" font-size="13" font-weight="800" text-anchor="middle">60</text>
+        <text x="367" y="368" fill="#e8ecf7" font-size="14" font-weight="700" text-anchor="middle">Pet</text>
+
+        <!-- Circular Swipe: 10 (h=37.1, y=304.9), 21 (h=78.0, y=264.0) -->
+        <rect x="446" y="304.9" width="38" height="37.1" rx="5" fill="#5ad1ff"/>
+        <text x="465" y="296" fill="#5ad1ff" font-size="13" font-weight="800" text-anchor="middle">10</text>
+        <rect x="490" y="264.0" width="38" height="78.0" rx="5" fill="#8b7bff"/>
+        <text x="509" y="255" fill="#cbbdff" font-size="13" font-weight="800" text-anchor="middle">21</text>
+        <text x="487" y="368" fill="#e8ecf7" font-size="14" font-weight="700" text-anchor="middle">Circular</text>
+        <text x="487" y="385" fill="#9aa5c4" font-size="12" text-anchor="middle">Swipe</text>
+
+        <!-- Horizontal Swipe: 10 (h=37.1, y=304.9), 20 (h=74.3, y=267.7) -->
+        <rect x="566" y="304.9" width="38" height="37.1" rx="5" fill="#5ad1ff"/>
+        <text x="585" y="296" fill="#5ad1ff" font-size="13" font-weight="800" text-anchor="middle">10</text>
+        <rect x="610" y="267.7" width="38" height="74.3" rx="5" fill="#8b7bff"/>
+        <text x="629" y="259" fill="#cbbdff" font-size="13" font-weight="800" text-anchor="middle">20</text>
+        <text x="607" y="368" fill="#e8ecf7" font-size="14" font-weight="700" text-anchor="middle">Horizontal</text>
+        <text x="607" y="385" fill="#9aa5c4" font-size="12" text-anchor="middle">Swipe</text>
+      </svg>
+      <div class="caption" style="margin-top:0;">Swipes have 10 flat training examples each.</div>
     </div>
   </div>
 </div>
 
-<!-- 3. REAL GESTURE SIGNATURES (FULL-BLEED FIGURE) -->
+<!-- 3. RECORDED TOUCH EXAMPLES -->
 <div class="slide">
-  <div class="kicker">Zero-Shot Cross-Sensor Inference</div>
-  <h2>Flat Training Data → Unseen Hemisphere AI Predictions</h2>
+  <div class="kicker">Recorded Touch Examples</div>
+  <h2>How the Same Five Gestures Appear on Two Skins</h2>
   <div class="card" style="flex:1; padding:1vw;">
-    <img class="fig-img" src="slide_figures/fig_gestures_grid.png" alt="Real Flat 20x20 training touches vs unseen Hemisphere 10x10 touches with zero-shot GeoConformer predictions">
+    <img class="fig-img" src="slide_figures/fig_gestures_grid.png" alt="Recorded touch responses for five gestures on flat 20x20 training sensor and hemisphere 10x10 test sensor">
   </div>
-  <div class="caption">Top: Flat 20×20 train data · Bottom: Unseen Hemisphere 10×10 test touches + real flat-only GeoConformer predictions · Orange = start · Cyan = trajectory · Green = end</div>
+  <div class="caption">One recorded contact per panel · Top: Flat 20×20 (train) · Bottom: Hemisphere 10×10 (test) · Orange = start · Cyan = contact centre path · Green = end</div>
 </div>
 
-<!-- 4. MODEL ARCHITECTURE (CLEAN SVG DIAGRAM) -->
+<!-- 4. MODEL ARCHITECTURE -->
 <div class="slide">
-  <div class="kicker">How the AI Works</div>
-  <h2>One Model for Any Skin: Reads Shape + Finger Motion</h2>
-  <div class="card" style="flex:1; padding:1.2vw;">
-    <svg viewBox="0 0 1120 420" style="width:100%; height:100%;" xmlns="http://www.w3.org/2000/svg">
+  <div class="kicker">Model Architecture</div>
+  <h2>GeoConformer Combines Skin Geometry and Contact Motion</h2>
+  <div class="card" style="flex:1; padding:1.1vw;">
+    <svg class="svg-fit" viewBox="0 0 1120 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="GeoConformer two-stream architecture combining skin geometry and contact trajectory">
       <defs>
         <linearGradient id="gCyan" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stop-color="#5ad1ff"/><stop offset="100%" stop-color="#8b7bff"/>
@@ -220,162 +315,223 @@ h2 { font-size: clamp(22px, 2.5vw, 38px); font-weight: 800; line-height: 1.15; m
       </defs>
 
       <!-- Input Node -->
-      <rect x="20" y="130" width="205" height="160" rx="18" fill="#1a2340" stroke="#5ad1ff" stroke-width="2.5"/>
-      <text x="122" y="168" fill="#5ad1ff" font-size="16" font-weight="800" text-anchor="middle">ANY 3D SKIN</text>
-      <text x="122" y="200" fill="#e8ecf7" font-size="14" font-weight="600" text-anchor="middle">3D Dot Locations</text>
-      <text x="122" y="226" fill="#e8ecf7" font-size="14" font-weight="600" text-anchor="middle">Surface Curve Angle</text>
-      <text x="122" y="252" fill="#e8ecf7" font-size="14" font-weight="600" text-anchor="middle">Touch Force &amp; Change</text>
-      <text x="122" y="276" fill="#9aa5c4" font-size="12" text-anchor="middle">Works on any shape</text>
+      <rect x="20" y="112" width="215" height="164" rx="18" fill="#1a2340" stroke="#5ad1ff" stroke-width="2.5"/>
+      <text x="127" y="148" fill="#5ad1ff" font-size="16" font-weight="800" text-anchor="middle">3D TACTILE SKIN</text>
+      <text x="127" y="182" fill="#e8ecf7" font-size="14" font-weight="600" text-anchor="middle">Taxel 3D Positions</text>
+      <text x="127" y="210" fill="#e8ecf7" font-size="14" font-weight="600" text-anchor="middle">Surface Normals</text>
+      <text x="127" y="238" fill="#e8ecf7" font-size="14" font-weight="600" text-anchor="middle">Capacitance &amp; Δs/Δt</text>
+      <text x="127" y="262" fill="#9aa5c4" font-size="12" text-anchor="middle">30 Hz · 3 s window</text>
 
       <!-- Arrows to 2 streams -->
-      <path d="M 225 180 C 265 180, 265 105, 305 105" fill="none" stroke="#5ad1ff" stroke-width="2.5" marker-end="url(#arr)"/>
-      <path d="M 225 240 C 265 240, 265 315, 305 315" fill="none" stroke="#5ad1ff" stroke-width="2.5" marker-end="url(#arr)"/>
+      <path d="M 235 168 C 275 168, 275 100, 315 100" fill="none" stroke="#5ad1ff" stroke-width="2.5" marker-end="url(#arr)"/>
+      <path d="M 235 220 C 275 220, 275 288, 315 288" fill="none" stroke="#5ad1ff" stroke-width="2.5" marker-end="url(#arr)"/>
 
       <!-- Stream 1 -->
-      <rect x="315" y="35" width="380" height="140" rx="18" fill="#1a2340" stroke="#8b7bff" stroke-width="2.5"/>
-      <text x="505" y="72" fill="#8b7bff" font-size="17" font-weight="800" text-anchor="middle">Path 1 · Skin Shape &amp; Timing</text>
-      <rect x="335" y="92" width="108" height="58" rx="10" fill="#131a2e" stroke="rgba(255,255,255,.12)"/>
-      <text x="389" y="117" fill="#e8ecf7" font-size="13" font-weight="700" text-anchor="middle">Local Areas</text>
-      <text x="389" y="136" fill="#9aa5c4" font-size="11" text-anchor="middle">Group nearby</text>
-      <rect x="452" y="92" width="108" height="58" rx="10" fill="#131a2e" stroke="rgba(255,255,255,.12)"/>
-      <text x="506" y="117" fill="#e8ecf7" font-size="13" font-weight="700" text-anchor="middle">3D Layout</text>
-      <text x="506" y="136" fill="#9aa5c4" font-size="11" text-anchor="middle">Space &amp; curve</text>
-      <rect x="569" y="92" width="108" height="58" rx="10" fill="#131a2e" stroke="rgba(255,255,255,.12)"/>
-      <text x="623" y="117" fill="#e8ecf7" font-size="13" font-weight="700" text-anchor="middle">Touch Rhythm</text>
-      <text x="623" y="136" fill="#9aa5c4" font-size="11" text-anchor="middle">Fast vs slow</text>
+      <rect x="325" y="30" width="380" height="140" rx="18" fill="#1a2340" stroke="#8b7bff" stroke-width="2.5"/>
+      <text x="515" y="66" fill="#8b7bff" font-size="17" font-weight="800" text-anchor="middle">Stream 1 · Skin Geometry &amp; Timing</text>
+      <rect x="345" y="86" width="108" height="60" rx="10" fill="#131a2e" stroke="rgba(255,255,255,.12)"/>
+      <text x="399" y="112" fill="#e8ecf7" font-size="13" font-weight="700" text-anchor="middle">Local Patches</text>
+      <text x="399" y="132" fill="#9aa5c4" font-size="11" text-anchor="middle">Group nearby</text>
+      <rect x="462" y="86" width="108" height="60" rx="10" fill="#131a2e" stroke="rgba(255,255,255,.12)"/>
+      <text x="516" y="112" fill="#e8ecf7" font-size="13" font-weight="700" text-anchor="middle">3D Layout</text>
+      <text x="516" y="132" fill="#9aa5c4" font-size="11" text-anchor="middle">Pos &amp; normals</text>
+      <rect x="579" y="86" width="108" height="60" rx="10" fill="#131a2e" stroke="rgba(255,255,255,.12)"/>
+      <text x="633" y="112" fill="#e8ecf7" font-size="13" font-weight="700" text-anchor="middle">Signal Timing</text>
+      <text x="633" y="132" fill="#9aa5c4" font-size="11" text-anchor="middle">Over contact</text>
 
       <!-- Stream 2 -->
-      <rect x="315" y="245" width="380" height="140" rx="18" fill="#1a2340" stroke="#3ddc97" stroke-width="2.5"/>
-      <text x="505" y="282" fill="#3ddc97" font-size="17" font-weight="800" text-anchor="middle">Path 2 · Finger Motion Style</text>
-      <rect x="335" y="302" width="108" height="58" rx="10" fill="#131a2e" stroke="rgba(255,255,255,.12)"/>
-      <text x="389" y="327" fill="#e8ecf7" font-size="13" font-weight="700" text-anchor="middle">Relative Move</text>
-      <text x="389" y="346" fill="#9aa5c4" font-size="11" text-anchor="middle">Move ÷ size</text>
-      <rect x="452" y="302" width="108" height="58" rx="10" fill="#131a2e" stroke="rgba(255,255,255,.12)"/>
-      <text x="506" y="327" fill="#e8ecf7" font-size="13" font-weight="700" text-anchor="middle">Loop vs Line</text>
-      <text x="506" y="346" fill="#9aa5c4" font-size="11" text-anchor="middle">Circle or flat?</text>
-      <rect x="569" y="302" width="108" height="58" rx="10" fill="#131a2e" stroke="rgba(255,255,255,.12)"/>
-      <text x="623" y="327" fill="#e8ecf7" font-size="13" font-weight="700" text-anchor="middle">Motion Clues</text>
-      <text x="623" y="346" fill="#9aa5c4" font-size="11" text-anchor="middle">Turns &amp; speed</text>
-
-      <!-- Virtual Bending badge -->
-      <rect x="365" y="191" width="280" height="38" rx="19" fill="rgba(255,181,71,.14)" stroke="#ffb547" stroke-width="1.5"/>
-      <text x="505" y="215" fill="#ffb547" font-size="13" font-weight="800" text-anchor="middle">+ Practice Bending Flat Skin in 3D</text>
+      <rect x="325" y="218" width="380" height="140" rx="18" fill="#1a2340" stroke="#3ddc97" stroke-width="2.5"/>
+      <text x="515" y="254" fill="#3ddc97" font-size="17" font-weight="800" text-anchor="middle">Stream 2 · Contact Trajectory</text>
+      <rect x="345" y="274" width="108" height="60" rx="10" fill="#131a2e" stroke="rgba(255,255,255,.12)"/>
+      <text x="399" y="300" fill="#e8ecf7" font-size="13" font-weight="700" text-anchor="middle">Span-Normalised</text>
+      <text x="399" y="320" fill="#9aa5c4" font-size="11" text-anchor="middle">Path ÷ span</text>
+      <rect x="462" y="274" width="108" height="60" rx="10" fill="#131a2e" stroke="rgba(255,255,255,.12)"/>
+      <text x="516" y="300" fill="#e8ecf7" font-size="13" font-weight="700" text-anchor="middle">Path Shape</text>
+      <text x="516" y="320" fill="#9aa5c4" font-size="11" text-anchor="middle">Loop vs line</text>
+      <rect x="579" y="274" width="108" height="60" rx="10" fill="#131a2e" stroke="rgba(255,255,255,.12)"/>
+      <text x="633" y="300" fill="#e8ecf7" font-size="13" font-weight="700" text-anchor="middle">Motion Cues</text>
+      <text x="633" y="320" fill="#9aa5c4" font-size="11" text-anchor="middle">Turns &amp; speed</text>
 
       <!-- Merge arrows -->
-      <path d="M 695 105 C 740 105, 740 190, 775 190" fill="none" stroke="#5ad1ff" stroke-width="2.5" marker-end="url(#arr)"/>
-      <path d="M 695 315 C 740 315, 740 230, 775 230" fill="none" stroke="#3ddc97" stroke-width="2.5" marker-end="url(#arrGood)"/>
+      <path d="M 705 100 C 745 100, 745 174, 780 174" fill="none" stroke="#5ad1ff" stroke-width="2.5" marker-end="url(#arr)"/>
+      <path d="M 705 288 C 745 288, 745 214, 780 214" fill="none" stroke="#3ddc97" stroke-width="2.5" marker-end="url(#arrGood)"/>
 
       <!-- Fusion -->
-      <rect x="785" y="145" width="110" height="130" rx="18" fill="url(#gCyan)"/>
-      <text x="840" y="205" fill="#05080f" font-size="16" font-weight="900" text-anchor="middle">COMBINE</text>
-      <text x="840" y="228" fill="#05080f" font-size="13" font-weight="700" text-anchor="middle">Decision</text>
+      <rect x="790" y="130" width="110" height="128" rx="18" fill="url(#gCyan)"/>
+      <text x="845" y="188" fill="#05080f" font-size="16" font-weight="900" text-anchor="middle">FUSION</text>
+      <text x="845" y="212" fill="#05080f" font-size="13" font-weight="700" text-anchor="middle">Classifier</text>
 
       <!-- Arrow to Output -->
-      <path d="M 895 210 L 940 210" fill="none" stroke="#3ddc97" stroke-width="3" marker-end="url(#arrGood)"/>
+      <path d="M 900 194 L 940 194" fill="none" stroke="#3ddc97" stroke-width="3" marker-end="url(#arrGood)"/>
 
-      <!-- Output -->
-      <rect x="950" y="100" width="150" height="220" rx="18" fill="#1a2340" stroke="#3ddc97" stroke-width="2.5"/>
-      <text x="1025" y="134" fill="#3ddc97" font-size="15" font-weight="800" text-anchor="middle">GESTURE</text>
-      <text x="1025" y="168" fill="#e8ecf7" font-size="15" font-weight="600" text-anchor="middle">Tap</text>
-      <text x="1025" y="198" fill="#e8ecf7" font-size="15" font-weight="600" text-anchor="middle">Press</text>
-      <text x="1025" y="228" fill="#e8ecf7" font-size="15" font-weight="600" text-anchor="middle">Pet</text>
-      <text x="1025" y="258" fill="#e8ecf7" font-size="15" font-weight="600" text-anchor="middle">Circle Swipe</text>
-      <text x="1025" y="288" fill="#e8ecf7" font-size="15" font-weight="600" text-anchor="middle">Horiz. Swipe</text>
+      <!-- Output (unified gesture order) -->
+      <rect x="948" y="84" width="154" height="220" rx="18" fill="#1a2340" stroke="#3ddc97" stroke-width="2.5"/>
+      <text x="1025" y="118" fill="#3ddc97" font-size="15" font-weight="800" text-anchor="middle">GESTURE</text>
+      <text x="1025" y="152" fill="#e8ecf7" font-size="14" font-weight="600" text-anchor="middle">Tap</text>
+      <text x="1025" y="182" fill="#e8ecf7" font-size="14" font-weight="600" text-anchor="middle">Press</text>
+      <text x="1025" y="212" fill="#e8ecf7" font-size="14" font-weight="600" text-anchor="middle">Pet</text>
+      <text x="1025" y="242" fill="#e8ecf7" font-size="14" font-weight="600" text-anchor="middle">Circular Swipe</text>
+      <text x="1025" y="272" fill="#e8ecf7" font-size="14" font-weight="600" text-anchor="middle">Horizontal Swipe</text>
+
+      <!-- Training note band -->
+      <rect x="20" y="382" width="1082" height="36" rx="18" fill="rgba(255,181,71,.11)" stroke="rgba(255,181,71,.48)" stroke-width="1.3"/>
+      <text x="561" y="405" fill="#ffb547" font-size="13.5" font-weight="700" text-anchor="middle">Training augmentation: virtual 3D bending of flat skin geometry (cylindrical curvature perturbations)</text>
     </svg>
   </div>
 </div>
 
-<!-- 5. HEADLINE CROSS-SENSOR RESULTS -->
+<!-- 5. CROSS-SENSOR RESULTS -->
 <div class="slide">
   <div class="kicker">Cross-Sensor Results</div>
   <h2>Trained on Flat Only → 98.6% on Unseen Hemisphere</h2>
   <div class="grid g2">
-    <div class="card hl" style="gap:1vw;">
-      <div style="display:flex; align-items:baseline; justify-content:space-between;">
+    <!-- LHS: Per-class horizontal bars -->
+    <div class="card hl" style="justify-content:space-between; gap:.6vw;">
+      <div class="res-head">
         <div>
-          <span class="stat-med good">218 / 221</span>
-          <span class="muted" style="margin-left:.6em; font-size:clamp(12px,1.1vw,16px);">5-class zero-shot</span>
+          <div class="res-title">Trained on flat only → Tested on a hemisphere unseen during weight fitting</div>
+          <div class="res-sub">202 flat training contacts → 221 hemisphere test contacts</div>
         </div>
-        <span class="tag good">Flat → Hemisphere</span>
+        <span class="tag good" style="flex-shrink:0;">Flat → Hemisphere</span>
       </div>
-      <div class="chart-box" style="flex:1;"><canvas id="zeroShotChart"></canvas></div>
+      <svg class="svg-fit" viewBox="0 0 600 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Per-gesture accuracy of the flat-trained model on the hemisphere test sensor">
+        <!-- Plot area: x=150 to x=480 (width 330 for 0..100%), y=18..268 -->
+        <line x1="150" y1="16" x2="150" y2="266" stroke="rgba(255,255,255,0.22)" stroke-width="1.2"/>
+        <line x1="232.5" y1="16" x2="232.5" y2="266" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+        <line x1="315" y1="16" x2="315" y2="266" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+        <line x1="397.5" y1="16" x2="397.5" y2="266" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+        <line x1="480" y1="16" x2="480" y2="266" stroke="rgba(255,255,255,0.12)" stroke-dasharray="4 4" stroke-width="1"/>
+
+        <!-- X ticks -->
+        <text x="150" y="284" fill="#9aa5c4" font-size="12" text-anchor="middle">0%</text>
+        <text x="232.5" y="284" fill="#9aa5c4" font-size="12" text-anchor="middle">25%</text>
+        <text x="315" y="284" fill="#9aa5c4" font-size="12" text-anchor="middle">50%</text>
+        <text x="397.5" y="284" fill="#9aa5c4" font-size="12" text-anchor="middle">75%</text>
+        <text x="480" y="284" fill="#9aa5c4" font-size="12" text-anchor="middle">100%</text>
+        <text x="315" y="308" fill="#9aa5c4" font-size="13" font-weight="600" text-anchor="middle">Correctly classified contacts within each gesture (%)</text>
+
+        <!-- Row 1: Tap (100%, 60/60) -->
+        <text x="138" y="47" fill="#e8ecf7" font-size="14" font-weight="700" text-anchor="end">Tap</text>
+        <rect x="150" y="26" width="330" height="30" rx="7" fill="#3ddc97"/>
+        <text x="492" y="47" fill="#3ddc97" font-size="14" font-weight="800">100%</text>
+        <text x="542" y="47" fill="#9aa5c4" font-size="13" font-weight="600">· 60/60</text>
+
+        <!-- Row 2: Press (100%, 60/60) -->
+        <text x="138" y="96" fill="#e8ecf7" font-size="14" font-weight="700" text-anchor="end">Press</text>
+        <rect x="150" y="75" width="330" height="30" rx="7" fill="#3ddc97"/>
+        <text x="492" y="96" fill="#3ddc97" font-size="14" font-weight="800">100%</text>
+        <text x="542" y="96" fill="#9aa5c4" font-size="13" font-weight="600">· 60/60</text>
+
+        <!-- Row 3: Pet (100%, 60/60) -->
+        <text x="138" y="145" fill="#e8ecf7" font-size="14" font-weight="700" text-anchor="end">Pet</text>
+        <rect x="150" y="124" width="330" height="30" rx="7" fill="#3ddc97"/>
+        <text x="492" y="145" fill="#3ddc97" font-size="14" font-weight="800">100%</text>
+        <text x="542" y="145" fill="#9aa5c4" font-size="13" font-weight="600">· 60/60</text>
+
+        <!-- Row 4: Circular Swipe (90.5%, 19/21) -> w = 330 * 0.905 = 298.65 -->
+        <text x="138" y="194" fill="#e8ecf7" font-size="14" font-weight="700" text-anchor="end">Circular Swipe</text>
+        <rect x="150" y="173" width="330" height="30" rx="7" fill="rgba(255,255,255,0.05)"/>
+        <rect x="150" y="173" width="298.6" height="30" rx="7" fill="#5ad1ff"/>
+        <text x="492" y="194" fill="#5ad1ff" font-size="14" font-weight="800">90.5%</text>
+        <text x="542" y="194" fill="#9aa5c4" font-size="13" font-weight="600">· 19/21</text>
+
+        <!-- Row 5: Horizontal Swipe (95.0%, 19/20) -> w = 330 * 0.95 = 313.5 -->
+        <text x="138" y="243" fill="#e8ecf7" font-size="14" font-weight="700" text-anchor="end">Horizontal Swipe</text>
+        <rect x="150" y="222" width="330" height="30" rx="7" fill="rgba(255,255,255,0.05)"/>
+        <rect x="150" y="222" width="313.5" height="30" rx="7" fill="#5ad1ff"/>
+        <text x="492" y="243" fill="#5ad1ff" font-size="14" font-weight="800">95.0%</text>
+        <text x="542" y="243" fill="#9aa5c4" font-size="13" font-weight="600">· 19/20</text>
+      </svg>
     </div>
-    <div class="card" style="gap:1vw;">
-      <div style="display:flex; align-items:baseline; justify-content:space-between;">
+
+    <!-- RHS: How 221 contacts add up to 98.6% (3-layer clean breakdown) -->
+    <div class="card" style="justify-content:space-between; gap:.6vw;">
+      <div class="res-head">
         <div>
-          <span class="stat-med acc">99.5%</span>
-          <span class="muted" style="margin-left:.6em; font-size:clamp(12px,1.1vw,16px);">H → F · 3-class CV</span>
+          <div class="res-title">How 221 Contacts Add Up to 98.6%</div>
+          <div class="res-sub">Pooled zero-shot score across all five gestures</div>
         </div>
-        <span class="tag">Model Comparison</span>
+        <span class="tag" style="flex-shrink:0;">Overall Total</span>
       </div>
-      <div class="chart-box" style="flex:1;"><canvas id="threeClassChart"></canvas></div>
+      <div class="rhs-stack">
+        <!-- Layer 1: Hero stat -->
+        <div class="center" style="display:flex; flex-direction:column; gap:.25em;">
+          <div class="stat-big good">98.6%</div>
+          <div style="font-size:clamp(15px,1.45vw,22px); font-weight:700; color:var(--text);">218 of 221 contacts correct</div>
+        </div>
+
+        <!-- Layer 2: Proportional 221-contact stacked bar + leader line to misses -->
+        <svg style="width:100%; max-width:540px; height:auto; display:block;" viewBox="0 0 540 125" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="218 correct contacts and 3 misses out of 221">
+          <!-- Bar outer track: x=20..520 (width 500 = 221 contacts). 218/221 = 493.2, 3/221 = 6.8 -->
+          <text x="266" y="24" fill="#3ddc97" font-size="14" font-weight="800" text-anchor="middle">218 correct (98.6%)</text>
+          <rect x="20" y="34" width="491" height="44" rx="8" fill="#3ddc97"/>
+          <!-- Small right-end amber cap for 3 misses with crisp gap -->
+          <rect x="513" y="34" width="9" height="44" rx="3" fill="#ffb547"/>
+
+          <!-- Leader line from amber cap down to Layer 3 -->
+          <circle cx="517.5" cy="80" r="3.5" fill="#ffb547"/>
+          <path d="M 517.5 82 L 517.5 104 L 270 104 L 270 122" fill="none" stroke="#ffb547" stroke-width="2" stroke-dasharray="4 3"/>
+
+          <!-- Scale ticks -->
+          <text x="20"  y="96" fill="#9aa5c4" font-size="12" text-anchor="start">0</text>
+          <text x="270" y="96" fill="#9aa5c4" font-size="12" text-anchor="middle">110</text>
+          <text x="506" y="96" fill="#9aa5c4" font-size="12" text-anchor="end">221</text>
+        </svg>
+
+        <!-- Layer 3: Misses callout -->
+        <div class="miss-callout">
+          <strong>3 misses (1.4%)</strong> · 2 circular swipes, 1 horizontal swipe
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="caption">Single-participant development benchmark · Weights fitted on 202 flat contacts only · Hemisphere recordings informed feature design.</div>
+</div>
+
+<!-- 6. ROBOT DEMONSTRATION (LOOPING VIDEO) -->
+<div class="slide">
+  <div class="kicker">Robot Demonstration</div>
+  <h2>Touch-Guided Stepping on the Unitree G1</h2>
+  <div class="grid g-demo">
+    <div class="video-frame">
+      <video id="demoVideo" src="demo_g1.mp4" muted loop playsinline controls preload="auto"></video>
+    </div>
+    <div class="demo-notes">
+      <div><span class="tag">Head · Chest · Back Skins Mounted</span></div>
+      <div class="step-card front">
+        <div class="step-trigger">Front Contact</div>
+        <div class="step-action">Chest touch → <span>Step backward</span></div>
+      </div>
+      <div class="step-card back">
+        <div class="step-trigger">Rear Contact</div>
+        <div class="step-action">Back touch → <span>Step forward</span></div>
+      </div>
+      <div class="muted" style="font-size:clamp(12px,1.05vw,16px); line-height:1.45;">
+        Continuous loop · Real-time response from woven capacitive skins mounted directly on the Unitree G1 torso and head.
+      </div>
     </div>
   </div>
 </div>
 
-<!-- 6. LIVE DEMO VIDEO -->
+<!-- 7. NEXT EXPERIMENT (WHOLE-BODY G1 VISUALIZATION) -->
 <div class="slide">
-  <div class="kicker">Live Demo</div>
-  <h2>Real-Time Cross-Sensor Recognition</h2>
-  <!-- To hardcode a video file permanently, add src="demo.mp4" to the <video> tag and class="video-stage has-video" -->
-  <div class="video-stage" id="videoStage">
-    <button class="replace-btn" id="replaceVideoBtn" type="button">Change Video</button>
-    <video id="demoVideo" controls playsinline loop></video>
-    <div class="video-prompt" id="videoPrompt">
-      <svg width="72" height="72" viewBox="0 0 72 72" fill="none">
-        <circle cx="36" cy="36" r="34" stroke="#5ad1ff" stroke-width="2.5" stroke-dasharray="6 5"/>
-        <polygon points="30,23 52,36 30,49" fill="#5ad1ff"/>
-      </svg>
-      <div style="font-size:clamp(18px,2vw,28px); font-weight:800;">Drop Demo Video Here</div>
-      <div class="muted" style="font-size:clamp(12px,1.1vw,16px);">MP4 · MOV · WebM (plays locally in browser)</div>
-      <button class="upload-btn" id="chooseVideoBtn" type="button">Upload Video</button>
+  <div class="kicker">Next Experiment</div>
+  <h2>Next, Test Touch Sensing Across the Whole Unitree G1</h2>
+  <div class="card" style="flex:1; padding:.95vw; justify-content:space-between;">
+    <div class="legend-strip">
+      <span class="legend-item"><span class="swatch fitted"></span> 3 fitted skins (Head · Chest · Back)</span>
+      <span class="legend-item"><span class="swatch planned"></span> 13 planned regions (Shoulders · Hands · Pelvis · Hips &amp; Thighs · Knees)</span>
     </div>
-    <input type="file" id="videoInput" accept="video/*" style="display:none">
-  </div>
-</div>
-
-<!-- 7. NEXT STEPS -->
-<div class="slide">
-  <div class="kicker">Next Steps</div>
-  <h2>From Bench Sensors to Whole-Body Unitree G1</h2>
-  <div class="grid g3" style="align-items:stretch;">
-    <div class="card center" style="gap:1vw;">
-      <svg width="74" height="74" viewBox="0 0 74 74" fill="none">
-        <circle cx="37" cy="37" r="33" fill="rgba(90,209,255,.12)" stroke="#5ad1ff" stroke-width="2.5"/>
-        <path d="M23 38 L33 48 L52 27" stroke="#5ad1ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-      <span class="tag">STEP 1</span>
-      <div class="stat-med" style="font-size:clamp(20px,2.1vw,32px);">Blind Test</div>
-      <div class="muted" style="font-size:clamp(12px,1.1vw,16px);">Fresh sessions · 5–10 users</div>
-    </div>
-    <div class="card center" style="gap:1vw;">
-      <svg width="74" height="74" viewBox="0 0 74 74" fill="none">
-        <circle cx="37" cy="37" r="33" fill="rgba(139,123,255,.12)" stroke="#8b7bff" stroke-width="2.5"/>
-        <circle cx="37" cy="24" r="7" stroke="#8b7bff" stroke-width="3"/>
-        <rect x="25" y="35" width="24" height="22" rx="6" stroke="#8b7bff" stroke-width="3"/>
-      </svg>
-      <span class="tag acc2">STEP 2</span>
-      <div class="stat-med" style="font-size:clamp(20px,2.1vw,32px);">Unitree G1</div>
-      <div class="muted" style="font-size:clamp(12px,1.1vw,16px);">Head · Chest · Back skins</div>
-    </div>
-    <div class="card center hl" style="gap:1vw;">
-      <svg width="74" height="74" viewBox="0 0 74 74" fill="none">
-        <circle cx="37" cy="37" r="33" fill="rgba(61,220,151,.12)" stroke="#3ddc97" stroke-width="2.5"/>
-        <path d="M24 41 C24 30, 37 25, 37 35 C37 25, 50 30, 50 41 C50 50, 37 56, 37 56 C37 56, 24 50, 24 41 Z" stroke="#3ddc97" stroke-width="3" fill="none"/>
-      </svg>
-      <span class="tag good">STEP 3</span>
-      <div class="stat-med" style="font-size:clamp(20px,2.1vw,32px);">Social Intent</div>
-      <div class="muted" style="font-size:clamp(12px,1.1vw,16px);">Hug · Push · Pat · Multi-skin</div>
-    </div>
+    <img class="fig-img" style="flex:1;" src="slide_figures/fig_g1_whole_body.png" alt="Front and rear 3D Unitree G1 views showing 3 fitted tactile skins in cyan and 13 planned whole-body regions in violet">
   </div>
 </div>
 
 </div>
 
 <div class="nav-controls">
-  <button class="nav-btn" onclick="prevSlide()">←</button>
+  <button class="nav-btn" onclick="prevSlide()" aria-label="Previous slide">←</button>
   <span class="slide-counter"><span id="current">1</span> / <span id="total">1</span></span>
-  <button class="nav-btn" onclick="nextSlide()">→</button>
+  <button class="nav-btn" onclick="nextSlide()" aria-label="Next slide">→</button>
 </div>
 
 <script>
@@ -383,7 +539,14 @@ let current = 1;
 const slides = document.querySelectorAll('.slide');
 const total = slides.length;
 document.getElementById('total').textContent = total;
-const built = {};
+const demoVideo = document.getElementById('demoVideo');
+
+function parseHashSlide() {
+  const m = window.location.hash.match(/^#(\d+)$/);
+  if (!m) return 1;
+  const n = parseInt(m[1], 10);
+  return (n >= 1 && n <= total) ? n : 1;
+}
 
 function showSlide(n) {
   n = Math.max(1, Math.min(total, n));
@@ -391,8 +554,21 @@ function showSlide(n) {
   slides.forEach((s, i) => s.classList.toggle('active', i === n - 1));
   document.getElementById('current').textContent = n;
   document.getElementById('progressBar').style.width = (n / total * 100) + '%';
-  buildCharts(n);
+
+  if (window.location.hash !== '#' + n) {
+    history.replaceState(null, '', '#' + n);
+  }
+
+  if (demoVideo) {
+    if (n === 6) {
+      try { demoVideo.currentTime = 0; } catch (e) {}
+      demoVideo.play().catch(() => {});
+    } else {
+      demoVideo.pause();
+    }
+  }
 }
+
 function nextSlide() { showSlide(current + 1); }
 function prevSlide() { showSlide(current - 1); }
 
@@ -401,111 +577,17 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); nextSlide(); }
   if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prevSlide(); }
 });
+
 document.addEventListener('click', e => {
-  if (e.target.closest('.nav-controls') || e.target.closest('.video-stage')) return;
+  if (e.target.closest('.nav-controls') || e.target.closest('.video-frame') || e.target.closest('video')) return;
   nextSlide();
 });
 
-// Local video upload / drag-and-drop handler
-const videoStage = document.getElementById('videoStage');
-const videoInput = document.getElementById('videoInput');
-const demoVideo = document.getElementById('demoVideo');
-const chooseVideoBtn = document.getElementById('chooseVideoBtn');
-const replaceVideoBtn = document.getElementById('replaceVideoBtn');
-let currentVideoUrl = null;
-
-function loadVideoFile(file) {
-  if (!file || !file.type.startsWith('video/')) return;
-  if (currentVideoUrl) URL.revokeObjectURL(currentVideoUrl);
-  currentVideoUrl = URL.createObjectURL(file);
-  demoVideo.src = currentVideoUrl;
-  videoStage.classList.add('has-video');
-  demoVideo.play().catch(() => {});
-}
-
-chooseVideoBtn.addEventListener('click', e => { e.stopPropagation(); videoInput.click(); });
-replaceVideoBtn.addEventListener('click', e => { e.stopPropagation(); videoInput.click(); });
-videoStage.addEventListener('click', e => {
-  if (!videoStage.classList.contains('has-video')) videoInput.click();
-});
-videoInput.addEventListener('change', e => {
-  if (e.target.files && e.target.files[0]) loadVideoFile(e.target.files[0]);
-});
-videoStage.addEventListener('dragover', e => { e.preventDefault(); videoStage.classList.add('dragover'); });
-videoStage.addEventListener('dragleave', () => videoStage.classList.remove('dragover'));
-videoStage.addEventListener('drop', e => {
-  e.preventDefault();
-  videoStage.classList.remove('dragover');
-  if (e.dataTransfer.files && e.dataTransfer.files[0]) loadVideoFile(e.dataTransfer.files[0]);
+window.addEventListener('hashchange', () => {
+  showSlide(parseHashSlide());
 });
 
-const tick = '#9aa5c4', grid = 'rgba(255,255,255,0.06)';
-function axes(maxY, suffix) {
-  return {
-    x: { ticks: { color: tick, font: { size: 13 } }, grid: { color: grid } },
-    y: { min: 0, max: maxY, ticks: { color: tick, font: { size: 13 }, callback: v => v + (suffix || '') }, grid: { color: grid } }
-  };
-}
-const legend = { labels: { color: '#e8ecf7', boxWidth: 14, font: { size: 13 } } };
-
-function buildCharts(n) {
-  if (typeof Chart === 'undefined') return;
-
-  if (n === 2 && !built.d) {
-    built.d = new Chart(document.getElementById('datasetChart'), {
-      type: 'bar',
-      data: {
-        labels: ['Tap', 'Press', 'Pet', 'Circle', 'Horiz.', 'Unlabelled'],
-        datasets: [
-          { label: 'Flat 20×20 (Train)', data: [62, 60, 60, 10, 10, 60], backgroundColor: '#5ad1ff', borderRadius: 6 },
-          { label: 'Hemisphere 10×10 (Test)', data: [60, 60, 60, 21, 20, 60], backgroundColor: '#8b7bff', borderRadius: 6 }
-        ]
-      },
-      options: {
-        responsive: true, maintainAspectRatio: false,
-        plugins: { legend, title: { display: true, text: 'Segmented Contacts per Class', color: '#e8ecf7', font: { size: 15 } } },
-        scales: axes(70)
-      }
-    });
-  }
-
-  if (n === 5 && !built.z) {
-    built.z = new Chart(document.getElementById('zeroShotChart'), {
-      type: 'bar',
-      data: {
-        labels: ['Tap', 'Press', 'Pet', 'Horiz.', 'Circle'],
-        datasets: [
-          { label: 'Hemisphere Accuracy (%)', data: [100, 100, 100, 95.0, 90.5], backgroundColor: '#3ddc97', borderRadius: 6 }
-        ]
-      },
-      options: {
-        responsive: true, maintainAspectRatio: false,
-        plugins: { legend: { display: false }, title: { display: true, text: 'Per-Class Zero-Shot Accuracy (%)', color: '#e8ecf7', font: { size: 14 } } },
-        scales: axes(100, '%')
-      }
-    });
-  }
-
-  if (n === 5 && !built.t) {
-    built.t = new Chart(document.getElementById('threeClassChart'), {
-      type: 'bar',
-      data: {
-        labels: ['Flat → Hemi', 'Hemi → Flat'],
-        datasets: [
-          { label: 'GridCNN', data: [78.3, 80.7], backgroundColor: '#ffb547', borderRadius: 6 },
-          { label: 'GeoMamba+JEPA', data: [68.9, 98.9], backgroundColor: '#8b7bff', borderRadius: 6 },
-          { label: 'GeoConformer', data: [87.2, 99.5], backgroundColor: '#3ddc97', borderRadius: 6 }
-        ]
-      },
-      options: {
-        responsive: true, maintainAspectRatio: false,
-        plugins: { legend, title: { display: true, text: '3-Class Cross-Shape Transfer (%)', color: '#e8ecf7', font: { size: 14 } } },
-        scales: axes(100, '%')
-      }
-    });
-  }
-}
-showSlide(1);
+showSlide(parseHashSlide());
 </script>
 </body>
 </html>
