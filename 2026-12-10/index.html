@@ -188,9 +188,16 @@ h2 { font-size: clamp(22px, 2.45vw, 38px); font-weight: 800; line-height: 1.15; 
   width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-size: 16px;
 }
 .nav-btn:hover { background: rgba(255,255,255,.22); }
-.slide-counter { color: rgba(255,255,255,.65); font-size: 13px; }
+.slide-counter { color: rgba(255,255,255,.65); font-size: 13px; white-space: nowrap; flex-shrink: 0; }
+.nav-dl {
+  text-decoration: none; color: #cbbdff; font-size: 13px; font-weight: 700;
+  padding: 8px 14px; border-radius: 999px; white-space: nowrap; flex-shrink: 0;
+  background: rgba(139,123,255,.16); border: 1px solid rgba(139,123,255,.42);
+}
+.nav-dl:hover { filter: brightness(1.15); }
 
 @media (max-width: 768px) {
+  .nav-controls { gap: 10px; max-width: calc(100vw - 20px); }
   body { overflow-y: auto; overflow-x: hidden; }
   .slide-deck { height: auto; min-height: 100vh; overflow: visible; }
   .slide {
@@ -558,6 +565,7 @@ h2 { font-size: clamp(22px, 2.45vw, 38px); font-weight: 800; line-height: 1.15; 
   <button class="nav-btn" onclick="prevSlide()" aria-label="Previous slide">←</button>
   <span class="slide-counter"><span id="current">1</span> / <span id="total">1</span></span>
   <button class="nav-btn" onclick="nextSlide()" aria-label="Next slide">→</button>
+  <a class="nav-dl" href="./Cross_Sensor_Tactile_AI_2026-12-10.pdf" download>Download PDF</a>
 </div>
 
 <script>
